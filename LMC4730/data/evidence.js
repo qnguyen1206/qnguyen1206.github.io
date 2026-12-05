@@ -1,5 +1,6 @@
 // MYTHICAL HUNT — SPECIES & HABIT FIELD JOURNAL
-// Edit evidence cards here. The story and record choices are in dialogue.js.
+// Edit creature notes here. Unlock questions now live in research.js.
+// The former novel-style dialogue is retained in dialogue.js as an unused reference.
 //
 // ENTRY FIELDS
 //   species:     the creature this note describes.
@@ -7,15 +8,15 @@
 //   kind:        "species" for identification, "habit" for behavior / abilities.
 //   title:       the short heading displayed in the journal.
 //   description: the actual observation; leave blank while it is unfinished.
-//   status:      "ready" = can be recorded; "draft" = unfinished placeholder.
+//   status:      "ready" = unlockable with a matching quiz; "draft" = placeholder.
 //
 // HOW TO FINISH A RESERVED ENTRY
 //   1. Fill in its title and description below.
-//   2. Write the matching observation scene in dialogue.js.
+//   2. Add an observation, question, options, answer, and hint in research.js.
 //   3. Set status to "ready".
-//   4. Add evidence: "entry_id" to that scene's explicit record choice.
+//   4. Use this entry's exact ID as the question key in research.js.
 // Only ready entries count toward journal completion. Drafts are not evidence.
-// Keep entry IDs stable so saved journals and dialogue choices still match.
+// Keep entry IDs stable so saved journals and research questions still match.
 //
 // Goblin information is based on the GDD. All other species intentionally have
 // blank descriptions for you to fill in. No placeholder behavior is invented.

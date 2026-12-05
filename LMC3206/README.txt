@@ -18,14 +18,31 @@ Build the repository:
 
 The production entry is dist/LMC3206/index.html. Deploy the entire dist
 directory, including its shared assets directory. The Vite build copies
-the three JSON files to dist/LMC3206/data without embedding their prose
+the story, research, and glossary JSON files to dist/LMC3206/data without embedding their prose
 in JavaScript. The standalone source folder can also be served directly.
 No deployment or Git push is performed by this implementation.
 
 EDIT THE STORY HERE
   data/home.json       Episode 1: Home
   data/school.json     Episode 2: School
-  data/identity.json   Episode 3: Between worlds
+  data/identity.json   Episode 3: Work — A shift after class
+  data/research.json   Six bibliography sources plus two cultural background guides
+  data/glossary.json   Word meanings, scene explanations, and lexical sources
+
+The opening character introduction is the introduction object in home.json.
+It appears before a new story. Resume returns directly to the saved dialogue.
+Scene note.sources arrays connect each context note to the bibliography.
+
+The three chapters follow one audio project, A Place at the Table:
+  Home sets up the idea at dinner and leaves Mom's permission unresolved.
+  School reaches the climax when Mom rejects a description that speaks for
+  her; the group revises the plan and records only what she approves.
+  Work follows the project's flyer order through An's print-shop shift and
+  ends with Thursday's showcase. All three endings complete the project.
+Work retains Dana and Linh's address, feedback, and hospitality conversations.
+Cultural differences are framed through individual and family habits.
+Begin a fresh story after this revision: dialogue and reactions changed
+across all three episodes, so older save positions may no longer match.
 
 See DATA-GUIDE.txt for the complete format and a copyable scene example.
 Edit source files under LMC3206, not generated files under dist. When the
@@ -36,6 +53,10 @@ WHAT IS IMPLEMENTED
   Three connected episodes, nine decisions, 27 distinct reaction sequences.
   English translations for all Vietnamese dialogue.
   Optional context notes and a toggle for English translations.
+  Misunderstandings and mistranslations that characters explicitly repair.
+  Twelve word notes linked to scenes, with two dedicated lookup choices:
+  ngại, thương, tủi thân, cơm, cô, con, nhé, ạ, mình, nhớ, nể, and ấm cúng.
+  Local explanations remain readable without opening an external source.
   A journal reflecting your actual choices and a conversation transcript.
   Backtracking, restart confirmation, and a downloadable text journal.
   Browser-local progress and translation preference, with storage fallback.
@@ -57,6 +78,10 @@ WHERE THINGS LIVE
   tests/*.test.js      Story-path, state, and controller checks
   docs/*.txt           Design document, research and submission drafts
 
+For the reasoning behind the current three episodes and all twelve glossary
+entries, read docs/story-and-vocabulary-memo.txt. It explains the intended
+learning opportunities, specific scene connections, and cultural limits.
+
 KNOWN LIMITS / BEFORE SUBMISSION
   The story is fictional and is not presented as your personal experience.
   Have Vietnamese dialogue reviewed for your intended speaker/dialect.
@@ -68,9 +93,7 @@ KNOWN LIMITS / BEFORE SUBMISSION
   Browser visual QA, mobile QA, and screen-reader testing remain pending:
   no connected browser was available during implementation. Node controller
   tests use DOM doubles and do not certify browser rendering or accessibility.
-  Research drafts distinguish public abstracts/catalog records from full
-  text. No Georgia Tech Library access or human playtest is claimed.
+  The supplied bibliography replaces the earlier source candidates. Research
+  notes distinguish study findings from fictional design applications.
+  No Georgia Tech Library access or human playtest is claimed.
   Confirm grading equivalence and finish the library access/playtest records.
-
-The existing deleted .github workflow files were present before this work
-and were left untouched. Restore/configure deployment separately if needed.

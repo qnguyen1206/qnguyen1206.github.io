@@ -1,5 +1,5 @@
 BETWEEN TWO LANGUAGES — EVALUATION MEMO DRAFT & SUBMISSION RECORD
-November 13, 2026
+Updated December 3, 2026
 
 MEMO DRAFT: VERIFIED PROCESS, NOT A PERSONAL REFLECTION TO SUBMIT UNCHANGED
 
@@ -24,7 +24,7 @@ journal. Invalid saves fall back to a visible message and a new story.
 When browser storage is unavailable, play can continue for the current visit.
 The Vite configuration includes the new entry and copies its JSON files.
 
-Verification currently includes 12 automated tests. A graph traversal checks
+Verification currently includes 18 automated tests. A graph traversal checks
 all 19,683 combinations for a reachable ending, nine decisions, and coverage
 of all three episodes. State tests cover persistence and invalid saves.
 Controller tests use DOM doubles to exercise the actual rendering/event
@@ -34,10 +34,13 @@ not be completed because the browser connection reported no available
 browsers. Automated controller checks do not substitute for visual, mobile,
 assistive-technology, or human playtesting.
 
-Research integration remains provisional. Six scholarly candidates have
-preliminary annotations grounded in public records, summaries, or abstracts.
-The final report needs full-text engagement, three genuine GT Library
-accesses, and verified page references. The script's Vietnamese phrasing
+The author's supplied six-source bibliography now replaces the preliminary
+candidate list. It informs clarification choices, reciprocal family help,
+a bilingual project chat, requests to an instructor, and responsive choices.
+Optional context notes and About link the source records. The short opening
+introduces An and the main cast before a new game; resume skips it.
+The final report still needs documented full-text engagement, three genuine
+GT Library accesses, and verified page references. The script's Vietnamese phrasing
 also needs review. The project should not claim measured learning gains,
 authentic personal testimony, completed interviews, or participant feedback.
 The author should replace this process summary with their own reflection
@@ -98,7 +101,7 @@ FINAL PACKAGE CHECKLIST
   [x] Editable JSON and authoring instructions.
   [x] Local production build integration.
   [x] Design document and research/design report draft.
-  [x] Six source candidates with preliminary annotations and direct links.
+  [x] Supplied six-source bibliography integrated into dialogue and context.
   [x] Evaluation scaffold and five-minute presentation outline.
   [ ] Author review and revision of the fictional narrative.
   [ ] Vietnamese-language and contextual review.

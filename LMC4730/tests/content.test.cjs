@@ -6,13 +6,14 @@ const vm = require('node:vm');
 
 const gameDirectory = path.resolve(__dirname, '..');
 const context = vm.createContext({ window: {} });
-for (const filename of ['regions.js', 'evidence.js', 'dialogue.js']) {
+for (const filename of ['regions.js', 'evidence.js', 'dialogue.js', 'research.js']) {
   vm.runInContext(readFileSync(path.join(gameDirectory, 'data', filename), 'utf8'), context, { filename });
 }
 const regions = context.window.MYTHICAL_HUNT_REGIONS;
 const evidence = context.window.MYTHICAL_HUNT_EVIDENCE;
 const scenes = context.window.MYTHICAL_HUNT_DIALOGUE;
 const creatureArt = context.window.MYTHICAL_HUNT_CREATURE_ART;
+const journalArt = context.window.MYTHICAL_HUNT_JOURNAL_ART;
 const hasText = value => typeof value === 'string' && value.trim().length > 0;
 
 function reachableFrom(start) {
@@ -156,7 +157,7 @@ test('creature art uses existing supplied images and live scene IDs', () => {
 });
 
 test('styles do not request removed forest layers or the removed cave image', () => {
-  for (const filename of ['styles.css', 'data/content-layer.css']) {
+  for (const filename of ['styles.css', 'data/content-layer.css', 'data/journal-book.css', 'data/atlas.css']) {
     const css = readFileSync(path.join(gameDirectory, filename), 'utf8');
     assert.doesNotMatch(css, /forest-far\.png|forest-near\.png|assets\/cave\.png/);
     for (const [, asset] of css.matchAll(/url\(['"]?([^)'"\s]+)['"]?\)/g)) {
@@ -164,4 +165,83 @@ test('styles do not request removed forest layers or the removed cave image', ()
       assert.ok(existsSync(path.resolve(gameDirectory, path.dirname(filename), asset)), `Missing CSS asset: ${asset}`);
     }
   }
+});
+
+test('every creature has an editable journal art list with valid local images', () => {
+  const species = new Set(Object.values(evidence).map(record => record.species));
+  assert.deepEqual(new Set(Object.keys(journalArt)), species);
+  for (const [name, illustrations] of Object.entries(journalArt)) {
+    assert.ok(Array.isArray(illustrations), `${name} needs an image list, even if empty.`);
+    for (const art of illustrations) {
+      assert.ok(hasText(art.alt), `${name} illustration needs alternative text.`);
+      assert.ok(hasText(art.caption), `${name} illustration needs a caption.`);
+      const file = path.resolve(gameDirectory, art.image);
+      assert.ok(file.startsWith(`${gameDirectory}${path.sep}`));
+      assert.ok(existsSync(file), `Missing journal image: ${art.image}`);
+    }
+  }
+});
+
+test('journal markup provides exactly two pages and accessible book controls', () => {
+  const html = readFileSync(path.join(gameDirectory, 'index.html'), 'utf8');
+  assert.equal([...html.matchAll(/class="journal-page journal-page--/g)].length, 2);
+  assert.match(html, /href="data\/journal-book\.css"/);
+  assert.match(html, /id="journal-title"[^>]*class="sr-only"/);
+  assert.match(html, /id="journal-position"[^>]*aria-live="polite"/);
+  assert.match(html, /id="journal-prev"[^>]*aria-label="Previous page"/);
+  assert.match(html, /id="journal-next"[^>]*aria-label="Next page"/);
+  assert.match(html, /id="journal-close"[^>]*data-close="archive"/);
+  assert.match(html, /id="journal-image-credits"/);
+  assert.doesNotMatch(html, /journal-toolbar|journal-index|journal-species-select|journal-page-tabs|journal-show-info|journal-show-images|archive-summary|journal-navigation|journal-resources|id="help"|id="credits"/);
+});
+
+test('active game is the atlas, not the archived novel engine', () => {
+  const html = readFileSync(path.join(gameDirectory, 'index.html'), 'utf8');
+  assert.match(html, /id="atlas" class="screen active"/);
+  assert.match(html, /src="atlas\.js"/);
+  assert.match(html, /src="data\/research\.js"/);
+  assert.doesNotMatch(html, /src="(?:game\.js|data\/dialogue\.js)"|id="dialogue"|id="new-game"/);
+});
+test('map markers have valid coordinates, known regions, and existing images', () => {
+  const map = context.window.MYTHICAL_HUNT_MAP;
+  assert.deepEqual(new Set(Object.keys(map.regions)), new Set(['forest', 'dead', 'sea', 'sky', 'fire', 'swamp']));
+  assert.deepEqual(new Set(Object.keys(map.creatures)), new Set(Object.values(evidence).map(note => note.species)));
+  for (const marker of [...Object.values(map.regions), ...Object.values(map.creatures)]) {
+    assert.ok(marker.x >= 0 && marker.x <= 100 && marker.y >= 0 && marker.y <= 100);
+    if (marker.image) assert.ok(existsSync(path.resolve(gameDirectory, marker.image)));
+  }
+});
+
+test('fullscreen map markup contains no surrounding controls or explanatory copy', () => {
+  const html = readFileSync(path.join(gameDirectory, 'index.html'), 'utf8');
+  const map = html.match(/<main id="game">([\s\S]*?)<\/main>/)[1];
+  assert.doesNotMatch(map, /<button|<h[1-6]|atlas-toolbar|atlas-intro|atlas-status|map-controls|map-cartouche/);
+  assert.match(map, /id="map-viewport"[^>]*tabindex="0"/);
+});
+test('all six region pages preserve unfinished lore and valid art references', () => {
+  const entries = context.window.MYTHICAL_HUNT_REGION_ENTRIES;
+  assert.equal(Object.keys(entries).length, 6);
+  for (const entry of Object.values(entries)) {
+    assert.ok(regions[entry.region]); assert.equal(entry.kind, 'region');
+    if (entry.status === 'draft') assert.equal(entry.description, '');
+    else assert.ok(hasText(entry.description));
+    for (const image of entry.images) {
+      assert.ok(hasText(image.alt) && hasText(image.caption));
+      assert.ok(existsSync(path.resolve(gameDirectory, image.image)));
+    }
+  }
+});
+test('ready notes have answerable challenges and drafts have no questions', () => {
+  const notes = { ...evidence, ...context.window.MYTHICAL_HUNT_REGION_ENTRIES };
+  const questions = context.window.MYTHICAL_HUNT_RESEARCH;
+  for (const [id, note] of Object.entries(notes)) {
+    const question = questions[id];
+    if (note.status === 'draft') { assert.equal(question, undefined); continue; }
+    assert.ok(question, `Missing question for ${id}`);
+    for (const field of ['observation', 'prompt', 'hint']) assert.ok(hasText(question[field]));
+    assert.ok(question.options.length >= 2 && question.options.every(hasText));
+    assert.equal(new Set(question.options).size, question.options.length);
+    assert.ok(Number.isInteger(question.answer) && question.answer >= 0 && question.answer < question.options.length);
+  }
+  assert.ok(Object.keys(questions).every(id => notes[id]?.status === 'ready'));
 });

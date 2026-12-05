@@ -1,5 +1,5 @@
 BETWEEN TWO LANGUAGES — GAME DESIGN DOCUMENT
-LMC 3206 / Fall 2026 / Working draft, November 13, 2026
+LMC 3206 / Fall 2026 / Working draft, updated December 3, 2026
 
 CONCEPT
 A short browser visual novel about An, a student who speaks Vietnamese at
@@ -17,7 +17,8 @@ The target is 10–15 minutes, pending timed human playtests. There are no timer
 language quizzes, correctness scores, or required Vietnamese knowledge.
 
 CORE LOOP
-Read a short conversation; optionally consult a translation; choose one of
+Meet An, Mom/Mai, Jules, and Minh in a brief opening introduction. Then
+read a short conversation; optionally consult a translation; choose one of
 two or three ways to respond; read a distinct reaction; optionally inspect a
 context note; carry a reflection into the journal. Players can go back to
 compare the consequences of another choice. Save/resume supports pauses.
@@ -27,19 +28,37 @@ Dinner with Mom and Jules. Decisions concern a meal question, a preferred
 form of address, and declining a second helping. Objective: distinguish a
 close rendering of words from the interpersonal work those words do. The
 host explicitly states her preferred address and respects the guest's no.
+Setup: the meal inspires A Place at the Table, an audio project for next
+Thursday's showcase. Mom asks for time to decide whether to participate.
+An wants to share the feeling of home but cannot supply her answer.
 
 EPISODE 2 — SCHOOL: LOOKING FOR A WORD
 A project meeting with Jules and Minh. Decisions concern expressing ngại,
-including a friend after switching languages, and finishing a thought.
-Objective: explore expression and collaboration without treating a pause
-or a language switch as proof of deficient fluency.
+including a friend in a bilingual group chat, and requesting equipment from
+a Vietnamese-speaking instructor. Objective: explore expression, audience,
+and collaboration without treating a language switch as deficient fluency.
+Climax: Mom rejects An's proposed description for speaking on her behalf.
+The group abandons the interview, and An apologizes. Mom permits kitchen
+sounds with a review before sharing. An admits the unfinished plan to
+Ms. Trần; each equipment choice makes a different arrangement to finish
+the revised piece. Mom's review closes the chapter.
 
-EPISODE 3 — BETWEEN WORLDS: IN MY OWN WORDS
-An shares the project with family and friends. Decisions concern framing,
-personal boundaries, and the last line of an audio project. Objective:
-explore audience and identity while allowing privacy and different ways
-of being understood. Connection, agency, and listening are equally valid
-closing emphases. The audio project is fictional; the game plays no audio.
+EPISODE 3 — WORK: A SHIFT AFTER CLASS
+With the approved recording edited, An goes to a campus print-shop shift
+and works on the group's showcase flyer order.
+Supervisor Dana and older coworker Linh introduce their address preferences.
+A short correction about a printing error creates a misunderstanding; An
+can clarify, explain a feeling with word notes, or request a practical change.
+A break-room food invitation explores hospitality and respecting a refusal.
+Vietnamese and American cultural backgrounds inform the fictional exchanges,
+while Linh's and Dana's individual preferences prevent a simple national split.
+Connection, personal agency, and listening remain valid closing emphases.
+Resolution: the flyers are corrected, An practices listening to individual
+preferences, and each ending follows the group into Thursday's showcase.
+Mom attends or listens at home on her own terms. The opening meal question
+returns after the presentation, closing the shared story in an ordinary act
+of care. The project is completed on the page in every ending.
+The audio project is fictional; the game plays no audio.
 
 STRUCTURE AND PRESENTATION
 Three episodes, nine decisions, three options per decision, 27 authored
@@ -51,7 +70,12 @@ build. All dialogue is stored in editable JSON. No backend is required.
 
 EVIDENCE AND EVALUATION
 These scenes are fiction, not collected testimony. Research is secondary
-and currently includes public source summaries and publication records.
+and uses the author's supplied six-source bibliography: Dingemanse, Dorner,
+Grosjean, Montes-Alcalá, Nguyen and Le Ho, and Wardrip-Fruin. Scene context
+notes link the sources and explain limits on applying them to the fiction.
+Two supplementary Cultural Atlas guides support the work episode's cultural
+background. They are identified as general overviews, not academic findings
+about these characters, and do not replace the supplied six-source list.
 Read and document at least three sources through Georgia Tech Library;
 review all six full texts before finalizing annotations. Review Vietnamese
 phrasing with an appropriate reader, recruit two playtesters, and record

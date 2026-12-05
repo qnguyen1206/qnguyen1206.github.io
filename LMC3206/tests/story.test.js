@@ -5,7 +5,9 @@ import { compileStory, loadStory } from '../scripts/story.js';
 import { newState, currentNode, advance, goBack, restore, getJournal } from '../scripts/state.js';
 
 const episodes = await Promise.all(['home', 'school', 'identity'].map(name => readFile(new URL(`../data/${name}.json`, import.meta.url), 'utf8').then(JSON.parse)));
-const story = compileStory(episodes);
+const research = JSON.parse(await readFile(new URL('../data/research.json', import.meta.url), 'utf8'));
+const glossary = JSON.parse(await readFile(new URL('../data/glossary.json', import.meta.url), 'utf8'));
+const story = compileStory(episodes, research, glossary);
 
 test('all 19,683 combinations reach an ending with nine choices and three episodes', () => {
   let endings = 0;
@@ -74,7 +76,7 @@ test('corrupt, obsolete, and impossible saves are rejected', () => {
 });
 
 test('editable JSON mistakes produce actionable errors', () => {
-  const mutate = callback => { const copy = structuredClone(episodes); callback(copy); return () => compileStory(copy); };
+  const mutate = callback => { const copy = structuredClone(episodes); callback(copy); return () => compileStory(copy, research, glossary); };
   assert.throws(mutate(data => { data[0].scenes[0].choices[0].reaction = []; }), /No reaction/);
   assert.throws(mutate(data => { delete data[0].scenes[0].lines[2].translation; }), /English translation/);
   assert.throws(mutate(data => { data[0].scenes[1].id = data[0].scenes[0].id; }), /Duplicate scene/);
@@ -82,9 +84,57 @@ test('editable JSON mistakes produce actionable errors', () => {
   assert.throws(mutate(data => { data[0].scenes[0].choices.pop(); data[0].scenes[0].choices.pop(); }), /two or three/);
 });
 
+test('introduction and every bibliography entry are connected to the editable story', () => {
+  assert.match(story.introduction.title, /An/);
+  assert.deepEqual(story.introduction.characters.map(person => person.name), ['Mom · Mai', 'Jules', 'Minh']);
+  const used = new Set(story.scenes.flatMap(scene => scene.note.sources));
+  assert.equal(used.size, 8);
+  assert.deepEqual([...used].sort(), [...story.sources.keys()].sort());
+  for (const scene of story.scenes) for (const id of scene.note.sources) assert.ok(story.sources.has(id));
+});
+
+test('invalid introduction and source references fail with useful errors', () => {
+  const copy = structuredClone(episodes);
+  copy[0].introduction.characters[0].description = '';
+  assert.throws(() => compileStory(copy, research, glossary), /introduction character description/);
+  const unknown = structuredClone(episodes);
+  unknown[0].scenes[0].note.sources = ['nonexistent'];
+  assert.throws(() => compileStory(unknown, research, glossary), /unknown research source nonexistent/);
+  const unsafe = structuredClone(research);
+  unsafe.sources[0].url = 'javascript:alert(1)';
+  assert.throws(() => compileStory(episodes, unsafe, glossary), /HTTPS/);
+});
+
 test('loader reports missing files and malformed JSON', async t => {
   t.mock.method(globalThis, 'fetch', async () => ({ ok: false, status: 404 }));
   await assert.rejects(loadStory(new URL('https://example.test/data/')), /home.json.*404/);
   globalThis.fetch = async () => ({ ok: true, json: async () => { throw new SyntaxError(); } });
   await assert.rejects(loadStory(new URL('https://example.test/data/')), /not valid JSON/);
+});
+
+test('word notes validate editable references and safe source links', () => {
+  assert.equal(story.words.size, 12);
+  const reachableWords = new Set(story.scenes.flatMap(scene => scene.words || []));
+  assert.deepEqual([...reachableWords].sort(), [...story.words.keys()].sort(), 'Every glossary entry is available from a scene');
+  assert.deepEqual(story.nodes['school.word.line.0'].words, ['ngai', 'ne']);
+  const copy = structuredClone(episodes);
+  copy[1].scenes[0].words = ['missing'];
+  assert.throws(() => compileStory(copy, research, glossary), /unknown glossary word missing/);
+  copy[1].scenes[0].words = ['ngai'];
+  copy[1].scenes[0].choices[2].lookup = 'thuong';
+  assert.throws(() => compileStory(copy, research, glossary), /lookup must name a word in this scene/);
+  const unsafe = structuredClone(glossary);
+  unsafe.entries[0].sources[0].url = 'javascript:alert(1)';
+  assert.throws(() => compileStory(episodes, research, unsafe), /HTTPS/);
+  const duplicate = structuredClone(glossary);
+  duplicate.entries.push(duplicate.entries[0]);
+  assert.throws(() => compileStory(episodes, research, duplicate), /Duplicate glossary word/);
+});
+
+test('loader fetches and compiles the separate glossary JSON', async t => {
+  const files = { home: episodes[0], school: episodes[1], identity: episodes[2], research, glossary };
+  t.mock.method(globalThis, 'fetch', async url => ({ ok: true, json: async () => files[url.pathname.split('/').at(-1).replace('.json', '')] }));
+  const loaded = await loadStory(new URL('https://example.test/data/'));
+  assert.equal(loaded.words.get('ngai').term, 'ngại');
+  assert.equal(loaded.nodes['identity.feedback.choice'].choices[1].lookup, 'tui_than');
 });

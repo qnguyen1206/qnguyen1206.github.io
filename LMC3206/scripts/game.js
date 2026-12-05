@@ -7,14 +7,14 @@ const dataBase = new URL('./data/', document.baseURI);
 const illustrations = {
   home: new URL('../assets/home.svg', import.meta.url).href,
   school: new URL('../assets/school.svg', import.meta.url).href,
-  identity: new URL('../assets/identity.svg', import.meta.url).href
+  identity: new URL('../assets/work.svg', import.meta.url).href
 };
 const descriptions = {
   home: 'A warmly lit kitchen with a table set for three at dusk.',
   school: 'A library table with project notes, a recorder, and a view of campus.',
-  identity: 'A desk beside a night-time window, with a notebook connecting home and school.'
+  identity: 'A campus print shop with a printer, paper shelves, an order counter, and a small break table.'
 };
-const roles = { An: 'Your perspective', Mom: 'Mai · An’s mother', Jules: 'Your friend & project partner', Minh: 'Your classmate & project partner', 'Your words': 'There is more than one way to say it' };
+const roles = { An: 'Your perspective', Mom: 'Mai · An’s mother', Jules: 'Your friend & project partner', Minh: 'Your classmate & project partner', 'Ms. Trần': 'Your instructor', Dana: 'Your shift supervisor', Linh: 'Your experienced coworker', 'Your words': 'There is more than one way to say it' };
 let story, state, showTranslations = true, hasSave = false, savingAvailable = true, activeScreen = 'title';
 
 function element(tag, text, className) {
@@ -68,6 +68,7 @@ function render(focus = false) {
   $('translation-wrap').hidden = !node.translation || !showTranslations;
   $('reveal-translation').hidden = !node.translation || showTranslations;
   $('context-button').disabled = !node.note;
+  $('lookup-button').hidden = !node.words.length;
   $('choices').replaceChildren();
   if (node.choices) node.choices.forEach((choice, i) => {
     const button = element('button', undefined, 'choice');
@@ -84,7 +85,7 @@ function render(focus = false) {
   $('next-button').firstChild.textContent = node.next === 'end' ? 'Finish story ' : 'Continue ';
   $('episode-progress').replaceChildren(...story.episodes.map((item, i) => {
     const li = element('li');
-    li.append(element('span', String(i + 1).padStart(2, '0')), element('span', item.id === 'identity' ? 'Between worlds' : item.id === 'home' ? 'Home' : 'School'));
+    li.append(element('span', String(i + 1).padStart(2, '0')), element('span', item.id === 'identity' ? 'Work' : item.id === 'home' ? 'Home' : 'School'));
     if (i === node.episodeIndex) li.setAttribute('aria-current', 'step');
     if (i < node.episodeIndex) li.className = 'complete';
     return li;
@@ -92,11 +93,33 @@ function render(focus = false) {
   if (focus) $('dialogue-content').focus({ preventScroll: true });
 }
 function move(choiceIndex) {
+  const lookup = currentNode(story, state).choices?.[choiceIndex]?.lookup;
   const next = advance(story, state, choiceIndex);
   if (next === state) return;
   state = next;
   persist();
   render(true);
+  if (lookup) openWords([lookup]);
+}
+function openWords(ids) {
+  $('lookup-entries').replaceChildren(...ids.map(id => {
+    const word = story.words.get(id);
+    const article = element('article', undefined, 'word-entry');
+    const heading = element('h3', word.term);
+    heading.lang = 'vi';
+    article.append(heading, element('h4', 'Possible meanings'), element('p', word.meanings),
+      element('h4', 'In this conversation'), element('p', word.context),
+      element('h4', 'What a short translation can miss'), element('p', word.pitfall));
+    word.sources.forEach(source => {
+      const link = element('a', source.title);
+      link.href = source.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      article.append(link);
+    });
+    return article;
+  }));
+  $('lookup-dialog').showModal();
 }
 function back() {
   state = goBack(state);
@@ -153,27 +176,62 @@ function startFresh() {
   persist();
   render(true);
 }
+function introduce() {
+  if (!story.introduction) { startFresh(); return; }
+  const intro = story.introduction;
+  $('introduction-heading').textContent = intro.title;
+  $('introduction-text').textContent = intro.text;
+  $('introduction-closing').textContent = intro.closing;
+  $('introduction-characters').replaceChildren(...intro.characters.map(character => {
+    const item = element('li');
+    item.append(element('strong', character.name), element('p', character.description));
+    return item;
+  }));
+  $('introduction-dialog').showModal();
+}
+function renderSources(container, ids, expanded = false) {
+  container.replaceChildren();
+  ids.forEach(id => {
+    const source = story.sources.get(id);
+    const entry = element('article', undefined, 'research-entry');
+    const link = element('a', source.citation);
+    link.href = source.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    entry.append(link);
+    if (expanded) entry.append(element('p', source.summary), element('p', source.application));
+    entry.append(element('p', source.limitation, 'research-limitation'));
+    container.append(entry);
+  });
+}
 function requestStart() {
   if (!story) return;
   if (hasSave && state.trail.length > 1) $('restart-dialog').showModal();
-  else startFresh();
+  else introduce();
 }
 
 $('begin-button').addEventListener('click', requestStart);
 $('replay-button').addEventListener('click', requestStart);
-$('confirm-restart').addEventListener('click', () => { $('restart-dialog').close(); startFresh(); });
+$('confirm-restart').addEventListener('click', () => { $('restart-dialog').close(); introduce(); });
+$('introduction-start').addEventListener('click', () => { $('introduction-dialog').close(); startFresh(); });
 $('resume-button').addEventListener('click', () => render(true));
 $('home-button').addEventListener('click', () => { screen('title'); $('begin-button').focus(); });
 $('next-button').addEventListener('click', () => move());
 $('back-button').addEventListener('click', back);
 $('end-back-button').addEventListener('click', back);
 $('journal-button').addEventListener('click', openJournal);
-$('about-button').addEventListener('click', () => $('about-dialog').showModal());
+$('lookup-button').addEventListener('click', () => openWords(currentNode(story, state).words));
+$('about-button').addEventListener('click', () => {
+  if (story) renderSources($('research-entries'), [...story.sources.keys()], true);
+  $('about-dialog').showModal();
+});
 $('context-button').addEventListener('click', () => {
   const note = currentNode(story, state).note;
   if (!note) return;
   $('context-heading').textContent = note.title;
   $('context-text').textContent = note.text;
+  $('context-research').hidden = !note.sources?.length;
+  renderSources($('context-sources'), note.sources || []);
   $('context-dialog').showModal();
 });
 $('translations').addEventListener('change', event => {

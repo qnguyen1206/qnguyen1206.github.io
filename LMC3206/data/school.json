@@ -3,97 +3,383 @@
   "title": "Looking for a word",
   "subtitle": "School · Monday, 11:40 AM",
   "theme": "school",
-  "focus": "A pause can be part of finding the thought.",
+  "focus": "When the plan stops fitting, whose answer do you listen to?",
   "scenes": [
     {
       "id": "word",
       "title": "The word that arrives first",
       "lines": [
-        { "speaker": "An", "text": "On Monday, Jules and I meet Minh in the library. Our project has changed from a map of meaningful places into a collection of short recordings about them." },
-        { "speaker": "Minh", "text": "What about recording dinner at your place? Just the sounds, or a little conversation. It sounded like a good evening." },
-        { "speaker": "An", "text": "I like the idea, but I have not asked Mom. I imagine setting a microphone beside her bowl and announcing that our evening is now material for a class." },
-        { "speaker": "An", "text": "The word that comes first is ngại. I know English. I also know that “shy” is not quite what I mean here. I am reluctant to put her on the spot." },
-        { "speaker": "Jules", "text": "We don't have to use it. What are you thinking?" },
-        { "speaker": "An", "text": "There is enough space to answer, if I let myself use it. Minh slides the project notes toward me and waits." }
+        {
+          "speaker": "An",
+          "text": "On Monday, Jules, Minh, and I open the notes from dinner: A Place at the Table. The showcase is Thursday. Mom is still thinking about participating, and we need a plan specific enough for her to decide about."
+        },
+        {
+          "speaker": "Minh",
+          "text": "What about recording dinner at your place? Just the sounds, or a little conversation. It sounded like a good evening."
+        },
+        {
+          "speaker": "An",
+          "text": "I like the idea, but Mom has not agreed. I imagine setting a microphone beside her bowl and announcing that our evening is now material for a class. I still need to ask whether we can record sounds, conversation, or neither."
+        },
+        {
+          "speaker": "An",
+          "text": "The word that comes first is ngại. “Shy”? “Scared”? I can think of English words, but they point toward different problems. I am not sure one word will tell my friends what is holding me back."
+        },
+        {
+          "speaker": "Jules",
+          "text": "We don't have to use it. What are you thinking?"
+        },
+        {
+          "speaker": "An",
+          "text": "There is enough space to answer, if I let myself use it. Minh slides the project notes toward me and waits."
+        }
       ],
       "prompt": "How do you explain the hesitation?",
-      "note": { "title": "Available words, particular meanings", "text": "For this fictional An, ngại arrives before a satisfying English phrasing. Its meaning depends on context. The scene represents one experience of searching for a word; it does not imply that bilingual people are generally less fluent or always translate internally." },
+      "note": {
+        "title": "Available words, particular meanings",
+        "text": "For this fictional An, ngại arrives before a satisfying English phrasing. Its meaning depends on context. The scene represents one experience of searching for a word; it does not imply that bilingual people are generally less fluent or always translate internally.",
+        "sources": [
+          "grosjean1989"
+        ]
+      },
       "choices": [
-        { "id": "short", "label": "“I’m shy about asking her.”", "detail": "Use the word you have right now.", "reflection": "The short translation got the conversation moving. A follow-up helped distinguish reluctance from shyness.", "reaction": [
-          { "speaker": "Minh", "text": "Would it help if I asked her? I can write a message explaining the assignment." },
-          { "speaker": "An", "text": "“Maybe. But it isn't really that I'm shy. I don't want her to feel she has to say yes because it is for my class.”" },
-          { "speaker": "Jules", "text": "Then let's make it easy to say no. We can have another idea ready before you ask." }
-        ] },
-        { "id": "rephrase", "label": "“I don’t want her to feel put on the spot.”", "detail": "Describe the situation instead of finding one word.", "reflection": "You made the concern actionable. Some of the feeling stayed outside the sentence.", "reaction": [
-          { "speaker": "Minh", "text": "That makes sense. We can tell her exactly what we'd record and let her decide later, away from us." },
-          { "speaker": "An", "text": "The sentence does not contain every shade of what I feel. It does give us something useful to do. We write “ask first, no deadline for her answer” in the notes." },
-          { "speaker": "Jules", "text": "And we can record the walk to campus if she doesn't want to. That is a place too." }
-        ] },
-        { "id": "explain", "label": "“I’m thinking of ngại. Here, I mean reluctant to impose.”", "detail": "Keep the Vietnamese word and unpack your meaning.", "reflection": "You let your friends hear the word behind the pause. Explaining it used some of your limited meeting time.", "reaction": [
-          { "speaker": "Minh", "text": "I use that word too, but I might have said “awkward” here. Is it more about asking her, or about recording home?" },
-          { "speaker": "An", "text": "“Both, I think.” Even sharing a word does not mean Minh can read my mind. The question helps me separate the two concerns." },
-          { "speaker": "Jules", "text": "Let's leave room for both. We have ten minutes left, so maybe we choose a backup idea now and revisit the recording later." }
-        ] }
+        {
+          "id": "short",
+          "label": "“I’m scared to ask Mom.”",
+          "detail": "Try a short translation and see what your friends hear.",
+          "reflection": "“Scared” made Jules expect anger. You corrected that impression and explained your concern about making Mom feel obliged.",
+          "reaction": [
+            {
+              "speaker": "Jules",
+              "text": "“Would she be angry? We can drop the idea.” They start crossing dinner off the list."
+            },
+            {
+              "speaker": "An",
+              "text": "“Wait. Scared is the wrong word here. I mean ngại—not afraid of her. If I say my grade depends on it, she might agree even if she wants a quiet evening.”"
+            },
+            {
+              "speaker": "Minh",
+              "text": "“So having me ask instead would not really fix it.” I nod. It takes a whole example to explain what my first sentence got wrong."
+            },
+            {
+              "speaker": "Jules",
+              "text": "“Then we need a backup before you ask, and she needs to know we have one.” They uncross the idea and write “only if she wants to.”"
+            }
+          ]
+        },
+        {
+          "id": "rephrase",
+          "label": "“I don’t want her to feel put on the spot.”",
+          "detail": "Describe the situation instead of finding one word.",
+          "reflection": "You made the concern actionable. Some of the feeling stayed outside the sentence.",
+          "reaction": [
+            {
+              "speaker": "Minh",
+              "text": "That makes sense. We can tell her exactly what we'd record and let her decide later, away from us."
+            },
+            {
+              "speaker": "An",
+              "text": "“Nể is another piece of it,” I add. “She might agree out of regard for me, even if she'd rather not. I want her yes to mean she wants to.” We write “ask first, no deadline for her answer” in the notes."
+            },
+            {
+              "speaker": "Jules",
+              "text": "And we can record the walk to campus if she doesn't want to. That is a place too."
+            }
+          ]
+        },
+        {
+          "id": "explain",
+          "label": "“Can we look up ngại together? I need more than one word.”",
+          "detail": "Open word notes, compare meanings, then explain the situation.",
+          "reflection": "The lookup gave you possible meanings. Your example explained why “hesitant” fit better than “fearful” here.",
+          "reaction": [
+            {
+              "speaker": "An",
+              "text": "“Hesitant is closer than fearful,” I say after comparing the meanings. “But it still needs a reason. Imagine someone asking for a favor while saying their grade depends on your answer.”"
+            },
+            {
+              "speaker": "Jules",
+              "text": "“You might want to say no and feel you cannot.”"
+            },
+            {
+              "speaker": "An",
+              "text": "“Exactly. That is what I mean here.” The entry gave us options; the example let us choose between them."
+            },
+            {
+              "speaker": "Minh",
+              "text": "“Then let’s choose a backup first. A definition cannot tell us what your mom wants—we still have to ask.”"
+            }
+          ],
+          "lookup": "ngai"
+        }
+      ],
+      "words": [
+        "ngai",
+        "ne"
       ]
     },
     {
       "id": "switch",
-      "title": "One conversation, two languages",
+      "title": "In the project group chat",
       "lines": [
-        { "speaker": "An", "text": "We start testing the recorder. I keep tapping the microphone instead of the record button. Minh reaches across the table to point out the tiny red circle." },
-        { "speaker": "Minh", "text": "Từ từ thôi, có ai đuổi đâu.", "lang": "vi", "translation": "Slow down. No one's chasing you." },
-        { "speaker": "An", "text": "I laugh before I think about which language the joke is in. Minh has the same amused expression my cousin gets when I rush through a task." },
-        { "speaker": "Jules", "text": "Wait, what did I miss? Is the recorder broken?" },
-        { "speaker": "An", "text": "Nothing about the switch was planned. Still, Jules missed a piece of a conversation they are part of. I can make room without treating the Vietnamese as a mistake." }
+        {
+          "speaker": "An",
+          "text": "We keep the campus walk as our backup. For Mom to review, I send a proposed description: “At our table, everyone is welcome. Mom tells us what home means.” I add that nothing will be recorded without her permission. While we wait, Jules tests the headphones in a quiet corner. I send our group chat a photo of the recorder: “Which button is it again?”"
+        },
+        {
+          "speaker": "Minh",
+          "text": "Từ từ thôi, có ai đuổi đâu. 😄",
+          "lang": "vi",
+          "translation": "Slow down. No one's chasing you. 😄"
+        },
+        {
+          "speaker": "An",
+          "text": "I laugh at the message. It sounds like something my cousin would say when I rush. Minh follows it with an English message: “Red button, bottom right.”"
+        },
+        {
+          "speaker": "Jules",
+          "text": "A new message appears: “Got the button part! What does the first message mean? Is the recorder doing something weird?”"
+        },
+        {
+          "speaker": "An",
+          "text": "The chat holds both languages, but the smile on my screen is not enough to explain the joke to Jules. I can keep the expression and still make space for them."
+        }
       ],
-      "prompt": "How do you bring Jules into the moment?",
-      "note": { "title": "Switching and including", "text": "Language switching can serve humor, closeness, emphasis, or practical communication. Here it happens between two friends who share Vietnamese. Inclusion is a separate choice: a short bridge can invite Jules in without framing either language as unwelcome." },
+      "prompt": "What do you send to the group?",
+      "note": {
+        "title": "Switching on a small screen",
+        "text": "A text message can switch languages for expression or explanation, not simply because a word is missing. Montes-Alcalá studies Spanish–English SMS; that work inspires this fictional chat without establishing Vietnamese texting conventions. Here, the practical English instruction does not explain the whole joke. The choices offer different ways to include Jules.",
+        "sources": [
+          "montes2024",
+          "grosjean1989"
+        ]
+      },
       "choices": [
-        { "id": "literal", "label": "“Minh said, ‘No one’s chasing you.’ I’m rushing.”", "detail": "Share the image and why it was funny.", "reflection": "You kept the joke's image and connected it to the situation.", "reaction": [
-          { "speaker": "Jules", "text": "Oh, absolutely. You look like that button has a deadline." },
-          { "speaker": "An", "text": "Now all three of us are laughing. I press the right button, wait one second, and announce a very serious microphone test." },
-          { "speaker": "Minh", "text": "Perfect. We have recorded ourselves making fun of the recording process. Very experimental." }
-        ] },
-        { "id": "gist", "label": "“Just reminding me to slow down. The recorder’s fine.”", "detail": "Give the part Jules needs to keep working.", "reflection": "You cleared up the practical confusion quickly. The exact joke stayed between you and Minh.", "reaction": [
-          { "speaker": "Jules", "text": "Good. For a second I thought we'd have to borrow another one. Okay, let me try the headphones." },
-          { "speaker": "An", "text": "We move on. I notice that Jules has the useful information, even if they do not have the exact joke. That can be enough for this moment." },
-          { "speaker": "Minh", "text": "Start whenever you're ready. Slowly, if possible." }
-        ] },
-        { "id": "invite", "label": "“It was a joke about me rushing. Minh, want to translate it?”", "detail": "Share the work of explaining.", "reflection": "You invited Minh to carry their own joke across. Translation became a shared task.", "reaction": [
-          { "speaker": "Minh", "text": "I said no one was chasing An. It sounds funnier when you can actually see An attacking the buttons." },
-          { "speaker": "Jules", "text": "I think the visual translated perfectly." },
-          { "speaker": "An", "text": "I hand the recorder to Jules. For once, I am neither operating the equipment nor narrating the whole room. It is a relief." }
-        ] }
+        {
+          "id": "literal",
+          "label": "“Có ai đuổi đâu means ‘no one’s chasing you.’ Minh is teasing me for rushing.”",
+          "detail": "Keep the expression and add its meaning here.",
+          "reflection": "You kept the Vietnamese expression visible and gave Jules the situation behind the joke.",
+          "reaction": [
+            {
+              "speaker": "Jules",
+              "text": "Jules types: “Fair. Even that blurry button photo looks rushed.”"
+            },
+            {
+              "speaker": "An",
+              "text": "I reply with a slower, clearer photo. Jules sends a thumbs-up. Now the same thread holds the Vietnamese phrase, an English explanation, and a joke we share."
+            },
+            {
+              "speaker": "Minh",
+              "text": "“Perfect,” Minh writes. “We have spent five minutes documenting the record button.”"
+            }
+          ]
+        },
+        {
+          "id": "gist",
+          "label": "“Just telling me to slow down. The recorder’s fine.”",
+          "detail": "Send a quick English explanation.",
+          "reflection": "You cleared up the equipment confusion quickly. The exact wording of the joke stayed unexplained.",
+          "reaction": [
+            {
+              "speaker": "Jules",
+              "text": "“Good! I thought we would have to borrow another one.” Jules sends a short test recording."
+            },
+            {
+              "speaker": "An",
+              "text": "The audio comes through. My message gave Jules what they needed to keep working, though it left out the image that had made me laugh."
+            },
+            {
+              "speaker": "Minh",
+              "text": "Minh adds: “Audio sounds good. Come back when you are ready.”"
+            }
+          ]
+        },
+        {
+          "id": "invite",
+          "label": "“It’s a joke about me rushing. Minh, want to explain your message?”",
+          "detail": "Invite the sender to help everyone follow.",
+          "reflection": "You shared the work of explaining. Minh chose how to carry the joke into English.",
+          "reaction": [
+            {
+              "speaker": "Minh",
+              "text": "Minh types: “I said no one is chasing An. There is time to find the right button.”"
+            },
+            {
+              "speaker": "Jules",
+              "text": "“Understood. I will stop treating this recording like a timed exam too.”"
+            },
+            {
+              "speaker": "An",
+              "text": "I put my phone down as Jules returns. I did not have to translate every message myself; Minh could explain their own words."
+            }
+          ]
+        }
       ]
     },
     {
       "id": "pause",
-      "title": "A little space",
-      "lines": [
-        { "speaker": "An", "text": "Our instructor stops by and asks how the project is developing. I begin explaining why the dinner recording might feel different from an interview." },
-        { "speaker": "An", "text": "“It isn't just a conversation about home. It is...” I stop. I have several possible endings, and none of them feels precise yet." },
-        { "speaker": "Jules", "text": "Authentic? Is that the word?" },
-        { "speaker": "An", "text": "Jules is trying to help. But authentic would make it sound as though a planned interview were somehow fake. That is not the distinction I want." },
-        { "speaker": "An", "text": "The instructor waits with a pen resting above her notebook. I do not have to accept the first word offered just to keep the room moving." }
+      "title": "The answer we did not plan for",
+      "words": [
+        "minh",
+        "nhe",
+        "co",
+        "a"
       ],
-      "prompt": "What do you do with the pause?",
-      "note": { "title": "The right to finish a thought", "text": "Word searching also happens in monolingual speech. The scene does not diagnose the cause of An's pause. Offering a word can help, but waiting, checking, and letting the speaker reject a suggestion matter too." },
+      "lines": [
+        {
+          "speaker": "An",
+          "text": "Minh ơi, cho mình mượn tai nghe một lát nhé?",
+          "lang": "vi",
+          "translation": "Minh, can I borrow your headphones for a bit?"
+        },
+        {
+          "speaker": "Minh",
+          "text": "“Sure. I need them back before my next class.” Minh hands them over so I can hear the test recording."
+        },
+        {
+          "speaker": "An",
+          "text": "Before we pack up, Mom replies to my proposed description. I put the headphones down. The equipment desk closes in twenty minutes; our project still has no recording."
+        },
+        {
+          "speaker": "Mom",
+          "text": "“I don’t want my conversations recorded. And that sentence sounds as if I invited everyone into our home. I invited Jules to dinner. You can tell your own story, but please don’t tell people what I feel.”"
+        },
+        {
+          "speaker": "An",
+          "text": "I read her answer to the group, without softening it. I had promised to ask permission, then written a description that already gave Mom a part. I wanted our project to sound welcoming so badly that I stopped checking whose welcome I was describing."
+        },
+        {
+          "speaker": "Jules",
+          "text": "“Then that version is out,” Jules says. “The walk is still an option.” Minh closes the interview questions. “Or we can ask about kitchen sounds only. If she says no, we walk. We can write about our own experience.”"
+        },
+        {
+          "speaker": "An",
+          "text": "I reply: “You’re right. I wrote more than you said. I’m sorry. Would kitchen sounds without conversation be okay? We have another plan if not. You can check the clip before we share it.”"
+        },
+        {
+          "speaker": "Mom",
+          "text": "Her answer arrives as we reach the equipment desk: “The kettle and dishes are fine. No voices. Send it to me first.”"
+        },
+        {
+          "speaker": "An",
+          "text": "Now we have permission for a different piece, but almost no time with the recorder. The easy answer to our instructor would be “Everything is going fine.” Instead, I bring the unfinished plan to her desk."
+        },
+        {
+          "speaker": "An",
+          "text": "Our instructor, Ms. Trần, also speaks Vietnamese and has told us we can use either language with her. I return the headphones to Minh. Jules and Minh stand beside me; this is our project to repair together."
+        },
+        {
+          "speaker": "Ms. Trần",
+          "text": "Nhóm em thu âm xong chưa?",
+          "lang": "vi",
+          "translation": "Has your group finished recording?"
+        },
+        {
+          "speaker": "An",
+          "text": "“Not yet,” I answer. “Our draft spoke for my mom. She only wants kitchen sounds shared, and she needs to hear the clip first. We’re changing the description and recording our own narration.” Ms. Trần checks the booking calendar. “Show me how you can finish that version.”"
+        }
+      ],
+      "prompt": "How do you get the revised project moving?",
+      "note": {
+        "title": "The request and the relationship",
+        "text": "An makes a familiar request to Minh, then addresses an instructor who manages shared equipment. Nguyen and Le Ho examine Vietnamese requests across differences in power and imposition using a small role-play sample. The scene applies that question to a fictional relationship. No formula guarantees a yes: each reply also reflects the booking schedule.",
+        "sources": [
+          "nguyen2013",
+          "wardrip2009"
+        ]
+      },
       "choices": [
-        { "id": "time", "label": "“Give me a second. I want to finish the thought.”", "detail": "Ask for a little more time.", "reflection": "You asked the room to wait. Your friends learned a small preference about how to support you.", "reaction": [
-          { "speaker": "Jules", "text": "Of course. Sorry, I jumped in." },
-          { "speaker": "An", "text": "“Thanks. I mean it happens for its own reasons. Dinner isn't happening because we need a project. Recording it changes that a little.”" },
-          { "speaker": "Minh", "text": "Let's put that exact sentence in our proposal. It explains why asking first matters." }
-        ] },
-        { "id": "collaborate", "label": "“Close. Help me find a word for something that happens on its own.”", "detail": "Make the search collaborative.", "reflection": "You welcomed help while keeping control over what you meant.", "reaction": [
-          { "speaker": "Jules", "text": "Unplanned? Or ordinary? Something you would be doing whether we were there or not?" },
-          { "speaker": "An", "text": "“That last part.” I write it down. We have not found a perfect single word, but the sentence holds the thought." },
-          { "speaker": "An", "text": "This time the help feels like building something together. I got to say which piece fit." }
-        ] },
-        { "id": "example", "label": "“Let me give you an example instead.”", "detail": "Explain through a moment, not a label.", "reflection": "You replaced the missing label with a story. The explanation took longer and made the concern concrete.", "reaction": [
-          { "speaker": "An", "text": "“At dinner, Mom asked if we'd eaten. If I ask her to repeat that for a microphone, the words might be identical, but she would be doing something different.”" },
-          { "speaker": "Minh", "text": "Right. One is checking on you. The other is showing the class what checking on you sounds like." },
-          { "speaker": "An", "text": "The instructor writes that down. Sometimes an example does the work I was demanding from a single word." }
-        ] }
+        {
+          "id": "time",
+          "label": "Ask directly for another day, addressing her as cô.",
+          "detail": "Protect time to record the new version and let Mom review it.",
+          "reflection": "You acknowledged the unfinished plan and secured one evening to remake it, with an early return for the next group.",
+          "reaction": [
+            {
+              "speaker": "An",
+              "text": "Thưa cô, nhóm em mượn máy thêm một ngày được không ạ?",
+              "lang": "vi",
+              "translation": "Ms. Trần, could our group borrow the recorder for another day?"
+            },
+            {
+              "speaker": "Ms. Trần",
+              "text": "“Another group has it booked tomorrow at nine. You can keep it tonight if you return it by eight.” She points out the reservation on her calendar."
+            },
+            {
+              "speaker": "An",
+              "text": "I agree to return the recorder by eight. Jules updates the description to “An’s experience of a family dinner.” Minh checks the no-voices recording plan with me. Tonight has a clear limit, and Mom’s review stays in the schedule."
+            },
+            {
+              "speaker": "An",
+              "text": "That evening, Mom helps me move the microphone away from the television so no voices enter the recording. We listen back together. “That part is fine to share,” she says when the kettle clicks off. I mark the approved clip and send only that one to the group."
+            },
+            {
+              "speaker": "An",
+              "text": "Our piece is smaller than the one I imagined. It is also something we can actually stand behind. Jules sends a new draft of the showcase flyer; we still have narration to finish and people to invite."
+            }
+          ]
+        },
+        {
+          "id": "collaborate",
+          "label": "Explain the plan and offer to use a different recorder.",
+          "detail": "Share the changed plan and make room for another group’s booking.",
+          "reflection": "You asked for a flexible arrangement. A spare recorder gave the revised project time, and the group shared the extra work.",
+          "reaction": [
+            {
+              "speaker": "An",
+              "text": "Nhóm em muốn thu âm tối nay. Nếu máy này có người đặt rồi, nhóm em dùng máy khác cũng được ạ.",
+              "lang": "vi",
+              "translation": "Our group would like to record tonight. If this recorder is booked, we could use another one."
+            },
+            {
+              "speaker": "Ms. Trần",
+              "text": "“This one is booked tomorrow morning. The older spare is free until tomorrow afternoon, but it needs fresh batteries.” She opens the equipment cupboard."
+            },
+            {
+              "speaker": "An",
+              "text": "Jules offers to bring batteries and rewrite the description as “An’s experience of a family dinner.” Minh and I will test the spare and record only kitchen sounds. We leave time to send Mom the clip before using it."
+            },
+            {
+              "speaker": "An",
+              "text": "That evening, Mom helps me move the microphone away from the television so no voices enter the recording. We listen back together. “That part is fine to share,” she says when the kettle clicks off. I mark the approved clip and send only that one to the group."
+            },
+            {
+              "speaker": "An",
+              "text": "Our piece is smaller than the one I imagined. It is also something we can actually stand behind. Jules sends a new draft of the showcase flyer; we still have narration to finish and people to invite."
+            }
+          ]
+        },
+        {
+          "id": "example",
+          "label": "Ask her to help you find a workable arrangement.",
+          "detail": "Ask for help finishing the new version within the equipment limits.",
+          "reflection": "You admitted the plan needed help. A phone and a narration booth made room for the new version and Mom’s review.",
+          "reaction": [
+            {
+              "speaker": "An",
+              "text": "Thưa cô, nhóm em cần thu thêm một đoạn. Cô giúp em tìm cách sắp xếp được không ạ?",
+              "lang": "vi",
+              "translation": "Ms. Trần, our group needs another recording. Could you help me work out an arrangement?"
+            },
+            {
+              "speaker": "Ms. Trần",
+              "text": "“The recorder is booked tomorrow morning. You could test a phone tonight, and I can reserve the booth at lunchtime for your narration.”"
+            },
+            {
+              "speaker": "An",
+              "text": "We agree to test a phone together. Jules changes the description to “An’s experience of a family dinner,” and Minh books the narration slot. We will record only kitchen sounds tonight and send Mom the clip before using it."
+            },
+            {
+              "speaker": "An",
+              "text": "That evening, Mom helps me move the microphone away from the television so no voices enter the recording. We listen back together. “That part is fine to share,” she says when the kettle clicks off. I mark the approved clip and send only that one to the group."
+            },
+            {
+              "speaker": "An",
+              "text": "Our piece is smaller than the one I imagined. It is also something we can actually stand behind. Jules sends a new draft of the showcase flyer; we still have narration to finish and people to invite."
+            }
+          ]
+        }
       ]
     }
   ]

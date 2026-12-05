@@ -1,0 +1,68 @@
+/* One continuous field atlas. Map positions and content live in regions.js. */
+body.atlas-game { background: #101812; color: #f1e6c9; overflow: hidden; }
+.atlas-game #game { position: relative; height: 100dvh; background: #101812; }
+.atlas-game #atlas.screen.active {
+  position: absolute; inset: 0; display: block; padding: 0;
+}
+/* Native scrolling stays available to touch, trackpads and keyboard navigation. */
+.map-viewport { position: absolute; inset: 0; overflow: auto; isolation: isolate; border: 0; border-radius: 0; background: #152c2c; scrollbar-width: none; overscroll-behavior: contain; }
+.map-viewport::-webkit-scrollbar { display: none; }
+.world-map { position: relative; width: max(100%, 1100px); height: max(100%, 715px); isolation: isolate; background-color: #16312f; background-image: linear-gradient(#dac48c08 1px, transparent 1px), linear-gradient(90deg, #dac48c08 1px, transparent 1px), radial-gradient(ellipse at 30% 40%, #43573c55, transparent 65%); background-size: 60px 60px, 60px 60px, 100% 100%; }
+.map-terrain { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.map-terrain .land { fill: #344438; stroke: #bda16b; stroke-width: 1.5; pointer-events: auto; cursor: pointer; }
+.map-terrain .sky-land { fill: #384748; }
+.map-terrain .dead-land { fill: #3e3e43; }
+.map-terrain .fire-land { fill: #4c3d31; }
+.map-terrain .swamp-land { fill: #3c4937; }
+.map-terrain .sea-land { fill: #1e4143; }
+.map-terrain .contour { fill: none; stroke: #b3b080; stroke-width: 1; opacity: .21; }
+.map-terrain .route { fill: none; stroke: #d4bc7c; stroke-width: 1.2; stroke-dasharray: 4 7; opacity: .45; }
+.map-terrain .water-line { fill: none; stroke: #95b9ad; stroke-width: 1; opacity: .22; }
+.map-terrain .compass { color: #c8b177; fill: none; stroke: currentColor; opacity: .7; }
+.map-terrain .compass text { fill: currentColor; stroke: none; }
+.map-region, .creature-pin { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; margin: 0; border: 1px solid transparent; border-radius: 5px; transform: translate(-50%, -50%); cursor: pointer; text-align: center; color: #f1e6c9; font: inherit; line-height: 1.2; }
+.map-region { width: 182px; min-height: 70px; padding: 8px; background: #14251de6; box-shadow: 0 3px 12px #07120b33; }
+.map-region-symbol { color: #dec287; font-size: 20px; }
+.map-region strong { font: 600 18px/1.15 Georgia, serif; color: #eddaaa; }
+.creature-pin { width: 118px; min-height: 122px; padding: 6px 4px; background: transparent; }
+.creature-medallion { display: grid; place-items: center; width: 68px; height: 68px; overflow: hidden; flex: 0 0 auto; border: 2px solid #c4aa72; border-radius: 50%; outline: 4px solid #15261f; background: #253a2c; box-shadow: 0 4px 9px #07120b55; color: #e6d2a3; font: 25px/1 Georgia, serif; }
+.creature-medallion img { display: block; width: 100%; height: 100%; object-fit: contain; filter: none; mix-blend-mode: normal; }
+.creature-pin strong { max-width: 110px; padding: 3px 6px; border-radius: 2px; background: #15251df2; font: 600 15px/1.2 Georgia, serif; }
+.is-complete .creature-medallion { border-color: #9ec59a; }
+.map-region.is-complete { border-color: #9ec59a; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Questions stay on the information page. No timers or punitive motion. */
+#archive .research-panel { display: grid; gap: 14px; }
+#archive .research-observation { padding: 12px 14px; border-left: 3px solid #aa8b4c; background: #a68a4d14; }
+#archive .research-observation .research-eyebrow { margin-bottom: 6px; font: 10px/1.5 'DM Mono', monospace; letter-spacing: .06em; }
+#archive .research-observation p { margin: 0; line-height: 1.55; }
+#archive .research-question { margin: 0; font: 600 19px/1.35 Georgia, serif; }
+#archive .research-answers { display: grid; gap: 8px; padding: 0; margin: 0; border: 0; min-width: 0; }
+#archive .research-answer { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 12px; border: 1px solid #98825b80; border-radius: 3px; background: #a68a4d0a; font: 14px/1.4 Georgia, serif; cursor: pointer; overflow-wrap: anywhere; }
+#archive .research-answer input { appearance: auto; width: 17px; height: 17px; margin: 0; flex: 0 0 auto; accent-color: #806030; }
+#archive .research-answer:has(input:checked) { border-color: #a08343; background: #ad8b4526; }
+#archive .research-answer:has(input:focus-visible) { outline: 2px solid #806030; outline-offset: 2px; }
+#archive .research-answer:has(input:disabled) { cursor: default; }
+#archive #research-feedback { margin: 0; padding: 10px 12px; line-height: 1.5; }
+#archive #research-feedback:empty { display: none; }
+#archive #research-feedback.success { border-left: 3px solid #6a9769; background: #6a976914; }
+#archive #research-feedback.retry { border-left: 3px solid #b58e4d; background: #b58e4d14; }
+#archive .research-start, #archive #research-submit, #archive #research-back { min-height: 44px; padding: 10px 14px; border: 1px solid #9b7b44; border-radius: 3px; font: 12px/1.4 'DM Mono', monospace; cursor: pointer; }
+#archive .research-start, #archive #research-submit { background: #5a4628; color: #fff1ce; }
+#archive #research-back { background: transparent; color: var(--paper-ink); }
+#archive .research-panel button:disabled { opacity: .6; cursor: default; }
+.atlas-game :is(.map-region, .creature-pin, .map-viewport):focus-visible { outline: 3px solid #f2d993; outline-offset: 3px; }
+.atlas-game .map-viewport:focus-visible { outline-offset: -3px; }
+@media (hover: hover) {
+  .map-region:hover { border-color: #ddc18b; background: #263a2bf5; }
+  .map-terrain .land:hover { stroke-width: 3; stroke: #ead19a; }
+  .creature-pin:hover .creature-medallion { border-color: #fff0bb; outline-color: #384c31; }
+  #archive .research-answer:hover { background: #ad8b451a; }
+}
+@media (forced-colors: active) {
+  .map-region, .creature-pin strong, .creature-pin small { background: Canvas; color: CanvasText; }
+  .creature-medallion, .map-region, #archive .research-answer { border-color: ButtonText; }
+  .map-viewport { scrollbar-color: auto; scrollbar-width: auto; }
+  .map-viewport::-webkit-scrollbar { display: block; }
+}

@@ -17,7 +17,7 @@ export default defineConfig({
           dest: 'pokemon-tcg-tracker/data'
         },
         {
-          src: 'LMC4730/game.js',
+          src: 'LMC4730/atlas.js',
           dest: 'LMC4730'
         },
         {

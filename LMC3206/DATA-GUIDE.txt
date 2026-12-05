@@ -14,13 +14,42 @@ The files are played in that order. Each file contains an episode object:
   focus     Short sentence shown over the scene illustration.
   scenes    Ordered list of scenes. You may add or remove scenes.
 
+OPENING INTRODUCTION
+--------------------
+home.json also has an introduction object, shown when a player begins a
+new story, before any dialogue. Edit title, text, closing, and characters
+(each character has name and description). It does not add a decision.
+Continue/resume keeps the saved place and does not repeat the introduction.
+Closing the introduction leaves the current save intact; Begin episode 1
+starts the new story. No changes to the rendering code are needed for edits.
+
+BIBLIOGRAPHY AND SCENE CONNECTIONS
+--------------------------------
+data/research.json contains the six supplied bibliography sources and two
+supplementary cultural background guides for the work episode. Each
+entry has id, citation, url (HTTPS), summary, application, and limitation.
+In a scene's note, add a sources array containing the appropriate IDs:
+
+  "sources": ["dingemanse2015", "dorner2008"]
+
+Players can expand Research behind this moment inside Context. About also
+lists the complete bibliography and its design connections. Unknown source
+IDs and invalid source fields produce a visible loading error rather than
+silently showing a broken reference. Keep summaries distinct from fictional
+applications, and describe the studies' limits when changing the notes.
+
+Current source IDs: dingemanse2015, dorner2008, grosjean1989, montes2024,
+nguyen2013, wardrip2009, culture_vietnamese, culture_american.
+The full supplied academic annotations are preserved in
+docs/annotated-bibliography-draft.txt.
+
 Each scene contains:
 
   id        Unique within this episode. Use simple lowercase identifiers.
   title     Scene title shown above the dialogue and in the journal.
   lines     Dialogue lines shown before the decision, in order.
   prompt    The question displayed when the choices appear.
-  note      Object with title and text for the optional Context dialog.
+  note      Object with title, text, and optional sources (source ID array).
   choices   Two or three response objects.
 
 Each dialogue line (including reaction lines) contains:
@@ -91,6 +120,25 @@ COPYABLE SCENE (add to an episode's scenes array)
     }
   ]
 }
+
+WORD NOTES AND LOOKUP CHOICES
+----------------------------
+Edit data/glossary.json to change the word notes. Each entry has an id,
+term, meanings (possible dictionary senses), context (the meaning in this
+fictional scene), pitfall (what a short translation misses), and sources
+(an array of title and HTTPS url objects). Keep these explanations separate:
+a dictionary supplies possibilities; the character supplies their intention.
+
+Add "words": ["ngai"] to a scene to show its Word notes button throughout
+that scene. Add "lookup": "ngai" to a choice to open that entry when the
+player selects it. The word must be listed in the scene's words array.
+Closing the notes returns to the selected reaction. Opening notes manually
+does not change the choice, journal, or saved position. Players can reopen
+the notes after resuming a save. The lookup is local; source links are optional.
+
+Wrong translations belong in clearly identified character guesses, followed
+by repair. Keep the translation fields accurate for readers. Do not present
+these words as impossible to translate or one character's feeling as universal.
 
 WRITING YOUR OWN EXPERIENCE
 --------------------------

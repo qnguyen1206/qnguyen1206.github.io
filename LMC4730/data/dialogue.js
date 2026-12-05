@@ -1,3 +1,4 @@
+// ARCHIVED STORY — not loaded by the map game. Edit research.js for active quizzes.
 // MYTHICAL HUNT — FIELD JOURNAL STORY
 // All narration, dialogue, objectives, and choices live in this file.
 //

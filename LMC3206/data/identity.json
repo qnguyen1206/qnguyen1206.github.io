@@ -1,99 +1,364 @@
 {
   "id": "identity",
-  "title": "In my own words",
-  "subtitle": "Between worlds · Wednesday, 7:05 PM",
+  "title": "A shift after class",
+  "subtitle": "Work · Wednesday, 4:30 PM",
   "theme": "identity",
-  "focus": "You can choose what to share, and how to say it.",
+  "focus": "Finish the project, and make room for people on their own terms.",
   "scenes": [
     {
-      "id": "family",
-      "title": "The version for home",
-      "lines": [
-        { "speaker": "An", "text": "By Wednesday, our project has a title: A Place at the Table. Mom agreed that we could record the sounds of preparing dinner, but asked us not to record her conversations." },
-        { "speaker": "An", "text": "We used the kettle, the cupboard door, and the scrape of chairs on the floor. Jules recorded the walk back to campus. Minh edited the two places together." },
-        { "speaker": "Mom", "text": "Bài ở lớp thế nào rồi con?", "lang": "vi", "translation": "How is your class project going?" },
-        { "speaker": "An", "text": "We are clearing the table. I could give her the title, the assignment, the whole argument about recording an ordinary evening. Or I could start with the part she helped make." },
-        { "speaker": "An", "text": "At school, I have been talking about language and belonging. Here, those words feel a little distant from the person handing me a wet plate." }
+      "id": "names",
+      "title": "Just call me Dana",
+      "words": [
+        "co",
+        "a"
       ],
-      "prompt": "What version do you share with Mom?",
-      "note": { "title": "Changing the frame", "text": "Choosing details for an audience does not necessarily make an account dishonest. Each option here is true within the story. An can explain the academic frame, begin with a shared experience, or keep the answer short without being scored for closeness to family." },
+      "lines": [
+        {
+          "speaker": "An",
+          "text": "By Wednesday, we have built A Place at the Table around the kitchen clip Mom approved. Jules edited the sounds; Minh and I recorded our own narration. Tomorrow is the showcase. I clock in at the campus print shop, where our group’s flyer order is waiting in the queue."
+        },
+        {
+          "speaker": "An",
+          "text": "I work here two afternoons a week. Today I am learning the front counter with Dana, my supervisor, who grew up in the United States. Linh, an older coworker who moved here from Vietnam, is checking the paper stock. We speak English together; Linh and I sometimes use Vietnamese."
+        },
+        {
+          "speaker": "Dana",
+          "text": "“Hi, An! Just call me Dana. No need for Ms. Miller here.” She points to the stack of orders. “We'll work through these together.”"
+        },
+        {
+          "speaker": "An",
+          "text": "Using only her first name feels too casual to me. In my Vietnamese family, I learned to show respect to older people through how I address them. But keeping a title after Dana asks me not to could ignore her preference."
+        },
+        {
+          "speaker": "Linh",
+          "text": "Gọi cô là cô Linh cũng được. Nói tiếng Anh thì gọi Linh thôi.",
+          "lang": "vi",
+          "translation": "You can call me cô Linh. When speaking English, just Linh is fine."
+        },
+        {
+          "speaker": "An",
+          "text": "Two people, two preferences, one counter. I answer Linh, “Vâng ạ”—a respectful yes—then turn back to Dana. I want to get the names right without turning the introduction into an interview."
+        }
+      ],
+      "prompt": "How do you settle into the introduction?",
+      "note": {
+        "title": "Respect can take different forms",
+        "text": "An's family uses age-related address terms; Dana prefers a first name at this American workplace. Linh changes her preferred form with the language. These are the characters' stated preferences, not rules for every Vietnamese or American person. Asking lets each person define what feels respectful. The cultural guides provide background; they do not establish this shop's practices.",
+        "sources": [
+          "nguyen2013",
+          "dingemanse2015",
+          "culture_vietnamese",
+          "culture_american"
+        ]
+      },
       "choices": [
-        { "id": "academic", "label": "Explain the project’s question about language and belonging.", "detail": "Invite her into the ideas you discuss at school.", "reflection": "You shared the academic frame. Mom connected the abstract question to her own experience.", "reaction": [
-          { "speaker": "An", "text": "“Tụi con làm về ngôn ngữ và cảm giác thuộc về một nơi.”", "lang": "vi", "translation": "We're working on language and the feeling of belonging somewhere." },
-          { "speaker": "Mom", "text": "Như lúc mẹ ở chỗ làm khác với lúc ở nhà à?", "lang": "vi", "translation": "Like how I am at work compared with how I am at home?" },
-          { "speaker": "An", "text": "I had been preparing to explain a difficult idea. Mom already has her own way into it. I ask what changes for her at work." }
-        ] },
-        { "id": "shared", "label": "Start with the kitchen sounds she helped you record.", "detail": "Begin with something you both know.", "reflection": "You began with a shared moment. Mom heard her own contribution before hearing the theory.", "reaction": [
-          { "speaker": "An", "text": "“Có tiếng ấm nước nhà mình trong bài đó mẹ.”", "lang": "vi", "translation": "The sound of our kettle is in the project, Mom." },
-          { "speaker": "Mom", "text": "Cái ấm kêu to quá đó hả? Vậy mà cũng có ích.", "lang": "vi", "translation": "That noisy kettle? So it turned out to be useful." },
-          { "speaker": "An", "text": "I play her the short clip. She recognizes the cupboard before I point it out. We talk about why a sound can make somewhere feel familiar." }
-        ] },
-        { "id": "brief", "label": "“It’s going well. Can I show you after we finish the dishes?”", "detail": "Keep it brief and choose a better moment.", "reflection": "You chose the timing of the conversation. A short answer did not have to close the subject.", "reaction": [
-          { "speaker": "An", "text": "“Ổn mẹ. Rửa chén xong con cho mẹ nghe nhé?”", "lang": "vi", "translation": "It's going well. Can I play it for you after we finish the dishes?" },
-          { "speaker": "Mom", "text": "Ừ. Lau cái đĩa này trước đi.", "lang": "vi", "translation": "Sure. Dry this plate first." },
-          { "speaker": "An", "text": "There is relief in finishing one thing before starting another. I set my phone on the counter for later and reach for the towel." }
-        ] }
+        {
+          "id": "confirm",
+          "label": "“Dana—even when customers are here?”",
+          "detail": "Check where the first-name invitation applies.",
+          "reflection": "You checked the situation instead of guessing. A first name did not erase Dana's role as your supervisor.",
+          "reaction": [
+            {
+              "speaker": "Dana",
+              "text": "“Yes. You can introduce me as Dana, the shift supervisor. If an order needs approval, still bring it to me.”"
+            },
+            {
+              "speaker": "An",
+              "text": "“Thanks, Dana.” I had confused a casual name with a casual chain of responsibility. Now I know both what to call her and when to ask for help."
+            },
+            {
+              "speaker": "Linh",
+              "text": "“And Linh is fine in front of customers,” she adds. “You don't have to translate cô as ‘aunt’ on my name tag.” We laugh and start sorting orders."
+            }
+          ]
+        },
+        {
+          "id": "explain",
+          "label": "“A title is a habit from home. I'll try Dana.”",
+          "detail": "Explain your hesitation and follow her preference.",
+          "reflection": "You made your habit understandable without asking Dana to stand for every American workplace.",
+          "reaction": [
+            {
+              "speaker": "Dana",
+              "text": "“That makes sense. My grandfather still expects ‘sir.’ I prefer Dana here. Different places have different habits.”"
+            },
+            {
+              "speaker": "An",
+              "text": "“Then Dana it is.” I do not have to decide whether one country is formal and the other informal. I only need to listen to the person in front of me."
+            },
+            {
+              "speaker": "Linh",
+              "text": "“If you forget once, we can remind you.” She hands me the first order. Getting comfortable does not have to happen in one sentence."
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "label": "“Cô Linh in Vietnamese, Linh in English—is that right?”",
+          "detail": "Confirm the language difference with Linh herself.",
+          "reflection": "You let Linh choose her form of address. Switching forms did not change how much you respected her.",
+          "reaction": [
+            {
+              "speaker": "Linh",
+              "text": "Đúng rồi. Cứ hỏi nếu con chưa rõ nhé.",
+              "lang": "vi",
+              "translation": "That's right. Just ask if you aren't sure."
+            },
+            {
+              "speaker": "An",
+              "text": "“And Dana for you.” Dana nods. I can carry two preferences without inventing one rule for the whole shop."
+            },
+            {
+              "speaker": "Dana",
+              "text": "“Great. Let's look at the first order.” Linh shows me where the paper sizes are marked, and Dana checks the customer's instructions."
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "friends",
-      "title": "The version for friends",
-      "lines": [
-        { "speaker": "An", "text": "Later, Jules calls to check the captions for our audio. One caption translates Mom's dinner question, which I recorded again in my own voice with her permission." },
-        { "speaker": "Jules", "text": "Listening to this, you sound different in Vietnamese. Softer, maybe? Does it feel like being a different person?" },
-        { "speaker": "An", "text": "I know Jules is curious. I also know the recording is from a quiet kitchen, and most of our English conversations happen while rushing between classes." },
-        { "speaker": "An", "text": "There is something interesting in the question, but I do not want to become a demonstration of what every bilingual person is like." },
-        { "speaker": "Jules", "text": "You don't have to answer that for the project. I'm asking you, not the microphone." }
+      "id": "feedback",
+      "title": "A correction at the counter",
+      "words": [
+        "tui_than"
       ],
-      "prompt": "How much do you want to unpack?",
-      "note": { "title": "A person, not a representative", "text": "An's response describes An, not all bilingual people. Language, audience, setting, mood, and relationships can overlap. None of these choices identifies a more authentic self, and choosing privacy is not a failed conversation." },
+      "lines": [
+        {
+          "speaker": "An",
+          "text": "An hour later, I bring our showcase flyers to the counter. Below A Place at the Table, the description now says “An’s experience of a family dinner.” Dana checks the paper size against the order form. Linh and another employee are close enough to hear."
+        },
+        {
+          "speaker": "Dana",
+          "text": "“These are the wrong size. Redo them before pickup.” She points at the measurement, then goes to answer a customer."
+        },
+        {
+          "speaker": "An",
+          "text": "I know the flyers need fixing, but my face gets hot. At home, I am used to sensitive corrections being softened or taken aside. Dana's short sentence sounds to me like she has decided I am bad at the job."
+        },
+        {
+          "speaker": "Linh",
+          "text": "“You went quiet. Is the measurement unclear, or did the way she said it bother you?” Linh asks once the customer moves away."
+        },
+        {
+          "speaker": "An",
+          "text": "“A little tủi thân,” I say. “Maybe self-pity?” That translation sounds harsher than the feeling: I am new, trying hard, and suddenly feel very small. Linh waits rather than choosing a feeling for me."
+        },
+        {
+          "speaker": "An",
+          "text": "Dana returns with the order form. “Can we check the settings together?” I think of Mom’s message: I had heard a whole story in words that did not say it. This time I can check what Dana means, explain the hurt, or keep my feelings private and ask for a clearer process."
+        }
+      ],
+      "prompt": "What would help you move forward?",
+      "note": {
+        "title": "Clarity and consideration can coexist",
+        "text": "Dana treats a direct correction as information about the work; An initially hears a judgment of the person. Cultural experience may shape those expectations, but urgency, personality, and workplace habits matter too. Neither character's interpretation is automatic proof of the other's intent. The choices repair the order and negotiate how feedback is given, without making An responsible for tolerating embarrassment.",
+        "sources": [
+          "dingemanse2015",
+          "grosjean1989",
+          "culture_vietnamese",
+          "culture_american"
+        ]
+      },
       "choices": [
-        { "id": "same", "label": "“Still me. You’re also hearing me in a different situation.”", "detail": "Question the assumption without shutting down curiosity.", "reflection": "You separated the sound of a language from the setting in which Jules heard it.", "reaction": [
-          { "speaker": "Jules", "text": "True. You also sound different when we are presenting versus complaining about the printer." },
-          { "speaker": "An", "text": "“Exactly. Vietnamese matters to me, but so does talking to my mom instead of presenting to a room.”" },
-          { "speaker": "Jules", "text": "I'll change the caption from “two sides of An” to “two places in An's day.” Tell me if that still feels off." }
-        ] },
-        { "id": "different", "label": "“Some parts of me come forward more easily in each language.”", "detail": "Share a feeling without making it a universal rule.", "reflection": "You shared a personal difference while leaving room for other people's experiences.", "reaction": [
-          { "speaker": "An", "text": "“Certain jokes come easily at home. Most of my school vocabulary comes in English. That is about where I use the words, too. Minh might answer differently.”" },
-          { "speaker": "Jules", "text": "So I shouldn't turn your answer into a caption about all bilingual people." },
-          { "speaker": "An", "text": "“Please don't.” I am glad they asked, and glad I got to put a boundary around the answer." }
-        ] },
-        { "id": "private", "label": "“I’m not ready to put that into words tonight.”", "detail": "Keep this part of your experience private.", "reflection": "You set a boundary. Jules could respect it without needing a fuller explanation.", "reaction": [
-          { "speaker": "Jules", "text": "Okay. Thanks for telling me. We can just label the places and the speakers." },
-          { "speaker": "An", "text": "“That would be good.” We return to the captions. I do not feel less like their friend because I left one question unanswered." },
-          { "speaker": "An", "text": "Before we hang up, Jules sends a photo of the recorder with a note: I finally learned which button to press. Some jokes need no translating now." }
-        ] }
+        {
+          "id": "clarify",
+          "label": "“Do you mean this batch needs fixing, or that I'm not meeting expectations?”",
+          "detail": "Check the meaning you heard in the short correction.",
+          "reflection": "You separated a specific printing error from a judgment about your ability. Dana made her feedback more precise.",
+          "reaction": [
+            {
+              "speaker": "Dana",
+              "text": "“This batch. I should have been clearer. You selected letter instead of half-letter. Let's change that and print one sample before the rest.”"
+            },
+            {
+              "speaker": "An",
+              "text": "“Okay. When you said it across the counter, I thought you were angry with me.” Saying that takes longer than nodding, but now she knows what I heard."
+            },
+            {
+              "speaker": "Dana",
+              "text": "“I'm not angry. I was rushing. Next time I'll come over and point out the setting with you.” We check the sample together before restarting the printer."
+            }
+          ]
+        },
+        {
+          "id": "explain",
+          "label": "Look up tủi thân, then explain the feeling in your own words.",
+          "detail": "Compare meanings privately with Linh before speaking to Dana.",
+          "lookup": "tui_than",
+          "reflection": "You used the word notes to describe feeling diminished. Dana acknowledged the impact and changed how she offered help.",
+          "reaction": [
+            {
+              "speaker": "An",
+              "text": "“Could we have a minute?” Dana checks the pickup time and agrees. Linh and I compare the word notes. “Feeling small or overlooked fits better than self-pity here,” I tell her. “I wanted help, and I heard a verdict.”"
+            },
+            {
+              "speaker": "Linh",
+              "text": "“Then say what happened and what would help. I like very direct instructions myself, but I still want them given respectfully.” Sharing Vietnamese does not mean we experience every correction the same way."
+            },
+            {
+              "speaker": "An",
+              "text": "When Dana returns, I say, “I can fix the size. Being corrected across the counter made me feel small. Could you show me the setting beside the printer next time?”"
+            },
+            {
+              "speaker": "Dana",
+              "text": "“Yes. I'm sorry for putting you on the spot.” She walks over with me. We change the setting and check a sample; the problem is a paper size we can solve together."
+            }
+          ]
+        },
+        {
+          "id": "private",
+          "label": "“Show me the correct setting, and please give detailed feedback beside the printer.”",
+          "detail": "Ask for a practical change without explaining your feelings.",
+          "reflection": "You kept your feelings private while asking for a more useful way to receive corrections. Dana respected the request.",
+          "reaction": [
+            {
+              "speaker": "Dana",
+              "text": "“Sure. Let's print one sample together.” She lowers her voice and points to the size menu."
+            },
+            {
+              "speaker": "An",
+              "text": "I repeat the new setting and check the sample against the order. I do not have to explain my upbringing for this request to make sense."
+            },
+            {
+              "speaker": "Linh",
+              "text": "“I'll check the count while you reprint.” We divide the work. My quietness did not have to become agreement with how the correction was delivered."
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "ending",
-      "title": "What the listener takes home",
-      "lines": [
-        { "speaker": "An", "text": "The next morning, we sit together for one last listen. A cupboard closes. Footsteps fade into campus noise. My voice asks the dinner question, followed by its English caption." },
-        { "speaker": "Minh", "text": "We have room for a final line from you, if you want one. Something to connect the places." },
-        { "speaker": "Jules", "text": "Or we can let the sounds finish. It doesn't need to explain your whole life." },
-        { "speaker": "An", "text": "I look at our notes. So many small choices: what to translate, what to explain, when to wait, who gets to speak. None of them turned the evening into a perfect exchange." },
-        { "speaker": "An", "text": "But we ate together. We made something together. There is more room in the conversation than there was when Jules first stood in our doorway." },
-        { "speaker": "An", "text": "I do not need a sentence that solves being bilingual. I only need to decide how I want this particular story to end." }
+      "id": "break",
+      "title": "An invitation, not an obligation",
+      "words": [
+        "thuong",
+        "nho",
+        "am_cung"
       ],
-      "prompt": "What do you leave with the listener?",
-      "note": { "title": "An ending, not a score", "text": "These endings emphasize connection, personal agency, or listening. None is a best ending. Your journal records the choices you made and their tradeoffs, rather than calculating how well you performed a language or an identity." },
+      "lines": [
+        {
+          "speaker": "An",
+          "text": "The corrected showcase flyers are ready for Jules to collect. During our evening break, I open the extra container Mom packed. Her message says, “Mẹ thương con. Nhớ ăn tối nhé”—“I love you. Remember to eat dinner.”"
+        },
+        {
+          "speaker": "An",
+          "text": "Dana asks about the message when I smile at my phone. I start with “She pities me for working late,” then stop. “No—wrong meaning of thương here. She loves me and wants me to eat.” Dana laughs softly. “Mine sends weather warnings.”"
+        },
+        {
+          "speaker": "An",
+          "text": "“Nhớ is interesting there,” Linh says. “Remember to eat.” I reply, “And con nhớ cơm nhà would mean I miss home-cooked meals here, not that I forgot what rice is.” A single English word would miss the difference."
+        },
+        {
+          "speaker": "An",
+          "text": "I offer Dana some food. “Thanks, but I brought my own,” she says. My reflex is to offer again: in my family, another offer can mean you really are welcome. I pause before turning her no into a negotiation."
+        },
+        {
+          "speaker": "Dana",
+          "text": "“I'll join you, though.” She puts her sandwich on the table. “In my family, we usually ask once and take the answer as it is. I'd hate for you to think I disliked your food.”"
+        },
+        {
+          "speaker": "Linh",
+          "text": "“Every family has its own way. I don't like being asked twice when I'm full.” She pulls up a chair. “Ngồi chung cho ấm cúng”—“Let's sit together; it'll feel warm and cozy.”"
+        },
+        {
+          "speaker": "An",
+          "text": "“Warm as in welcome, not the thermostat,” I explain when Dana glances toward it. We smile. No one has to eat the same thing to share a table. I decide what to say before the break ends."
+        }
+      ],
+      "prompt": "How do you make room for everyone at the table?",
+      "note": {
+        "title": "Hospitality leaves room for no",
+        "text": "An associates another food offer with welcome; Dana associates accepting the first answer with consideration. Linh's preference complicates a simple Vietnamese–American split. These family habits are fictional examples, not national rules. Every option keeps Dana's refusal intact and allows An to choose how much personal context to share. The ending reflects that choice rather than awarding a cultural correctness score.",
+        "sources": [
+          "wardrip2009",
+          "dorner2008"
+        ]
+      },
       "choices": [
-        { "id": "connection", "label": "“Understanding is something we make together.”", "detail": "End with the work of connection.", "reflection": "You ended with shared responsibility: listeners and speakers both help an exchange take shape.", "reaction": [
-          { "speaker": "An", "text": "I record the line, then ask Minh and Jules to listen. “Does that sound like what we made?” They each suggest a tiny change to the pause before it." },
-          { "speaker": "An", "text": "At home, Mom asks how the presentation went. I tell her Jules can now hear our kettle in almost any recording. She says we should probably replace it." },
-          { "speaker": "An", "text": "I laugh, and then I tell her the rest. There is time for the longer answer tonight." }
-        ] },
-        { "id": "voice", "label": "“Both languages are mine. So is the choice of what to share.”", "detail": "End with your own voice.", "reflection": "You ended with agency: you can belong in more than one language without making everything public.", "reaction": [
-          { "speaker": "An", "text": "I record the line in one take. It sounds more definite than I feel on some days, but it is a sentence I want to keep." },
-          { "speaker": "An", "text": "After class, someone asks whether we will publish the recordings. I say we will check with everyone involved. Finishing the assignment does not change what Mom agreed to share." },
-          { "speaker": "An", "text": "On the walk home, I send her a message in Vietnamese and Jules a message in English. Both sound like me." }
-        ] },
-        { "id": "listen", "label": "Let the kitchen sounds have the last word.", "detail": "End with space for the listener.", "reflection": "You ended with listening. Some meaning can remain open without being missing.", "reaction": [
-          { "speaker": "An", "text": "“Let's leave the chair scrape in.” Minh adjusts the ending. For a few seconds, no one fills the silence with an explanation." },
-          { "speaker": "An", "text": "After the presentation, a classmate says the sound reminded them of their grandmother's apartment. It is not my memory, but the recording made space for theirs." },
-          { "speaker": "An", "text": "That evening, I pull out a chair at home. Mom looks up. I have not said anything yet, and already there is a place for me." }
-        ] }
+        {
+          "id": "connection",
+          "label": "“At home, another offer means you're welcome. Here, I'll listen to your first answer.”",
+          "detail": "Explain your habit and agree on what works together.",
+          "reflection": "You explained the care behind the offer while respecting Dana's answer. Sharing a table became more important than sharing food.",
+          "reaction": [
+            {
+              "speaker": "Dana",
+              "text": "“Thanks. And if I want to try some next time, I’ll ask.” Linh opens her own lunch and asks about the showcase flyer. I invite them both, with no need to explain if they cannot come."
+            },
+            {
+              "speaker": "An",
+              "text": "I tell them how the kettle stayed in our project and the conversations stayed out. Dana listens; Linh asks a question; we eat different dinners together. After my shift, I invite Mom to the showcase as a guest, without asking her to introduce our piece."
+            },
+            {
+              "speaker": "An",
+              "text": "On Thursday, Mom takes a seat beside Jules. Minh starts the approved clip. The kettle clicks; then my own voice describes a dinner where I learned that a welcome can leave room for no. Jules and Minh each add what they noticed. I do not have to supply everyone’s words."
+            },
+            {
+              "speaker": "An",
+              "text": "Afterward, Mom asks, “Ăn cơm chưa con?”—“Have you eaten yet?” Jules looks at me and smiles. “Not yet. Would you like company?” Mom nods. We leave together, with somewhere to go after the last slide."
+            }
+          ]
+        },
+        {
+          "id": "voice",
+          "label": "“No problem. We can enjoy our own food and still sit together.”",
+          "detail": "Accept her answer without giving a cultural explanation.",
+          "reflection": "You kept the invitation simple. You did not need to explain your family or represent a whole culture to belong at the table.",
+          "reaction": [
+            {
+              "speaker": "Dana",
+              "text": "“Exactly.” She asks whether I have another class tomorrow. The conversation moves on to bus times and the printer that always jams."
+            },
+            {
+              "speaker": "An",
+              "text": "Linh puts the lid back on the extra container so I can take it home. I am a coworker having dinner, not a guide to everything Vietnamese."
+            },
+            {
+              "speaker": "An",
+              "text": "After my shift, I invite Mom to Thursday’s showcase. She would rather hear our finished piece at home, so I send the version with only the kitchen clip she approved and our own narration. I leave her answer as it is."
+            },
+            {
+              "speaker": "An",
+              "text": "On Thursday, Jules, Minh, and I present A Place at the Table. When someone asks why there is no interview with Mom, I say, “She wanted to keep her conversations private. This is our account of the evening.” Then Jules explains the sound editing, and Minh takes the next question."
+            },
+            {
+              "speaker": "An",
+              "text": "At home, Mom has heard the piece. “Ăn cơm chưa con?”—“Have you eaten yet?” she asks. I put down the leftover food and sit with her. Our evening does not need an audience to count."
+            }
+          ]
+        },
+        {
+          "id": "listen",
+          "label": "“What makes a break feel welcoming to each of you?”",
+          "detail": "Ask about their preferences instead of guessing from their backgrounds.",
+          "reflection": "You invited individual answers. A quiet break and a shared conversation could both belong in the same workplace.",
+          "reaction": [
+            {
+              "speaker": "Linh",
+              "text": "“Some days, conversation. Some days, ten quiet minutes.” Dana says she likes being invited even when she cannot join. Neither answer fits one neat cultural rule."
+            },
+            {
+              "speaker": "An",
+              "text": "We settle on an easy invitation: “We're sitting here if you'd like company.” No one has to explain a no. I write it on a spare order slip to remember the phrasing."
+            },
+            {
+              "speaker": "An",
+              "text": "When break ends, we return to the counter. A customer has a question I cannot answer yet. “Dana, could you help me?” This time the name comes easily."
+            },
+            {
+              "speaker": "An",
+              "text": "After my shift, I invite Mom to Thursday’s showcase and ask whether she wants to attend or hear the piece at home. She chooses to come. She checks once more that her conversations are not in it. “Only the clip you approved,” I tell her."
+            },
+            {
+              "speaker": "An",
+              "text": "On Thursday, our kitchen sounds fill the classroom, followed by our own narration. After the piece, I ask Mom, “Did that match what we agreed?” “Yes,” she says. “And next time, ask before you write my part.” Jules and Minh nod with me. Finishing the project does not mean we are finished learning to listen."
+            },
+            {
+              "speaker": "An",
+              "text": "As we put the chairs away, Mom asks, “Ăn cơm chưa con?”—“Have you eaten yet?” This time I wait for everyone’s answer. We can decide where to go together."
+            }
+          ]
+        }
       ]
     }
   ]

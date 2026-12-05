@@ -1,3 +1,4 @@
+// ARCHIVED NOVEL ENGINE — retained as a reference; index.html now loads atlas.js.
 // Narrative and field-note content live in data/dialogue.js and data/evidence.js.
 // This file only handles navigation, the journal, and local progress.
 (() => {
@@ -7,6 +8,7 @@
   const evidence = window.MYTHICAL_HUNT_EVIDENCE || {};
   const regions = window.MYTHICAL_HUNT_REGIONS || {};
   const creatureArt = window.MYTHICAL_HUNT_CREATURE_ART || {};
+  const journalArt = window.MYTHICAL_HUNT_JOURNAL_ART || {};
   const $ = selector => document.querySelector(selector);
   // Preserve the previous story's saves, but never mix its plot evidence into
   // this species journal. These keys belong only to the exploration story.
@@ -16,6 +18,14 @@
   const cleanNotes = list => Array.isArray(list) ? [...new Set(list.filter(isReady))] : [];
   const cleanRegions = list => Array.isArray(list) ? [...new Set(list.filter(id => Object.hasOwn(regions, id) && !['base', 'cave'].includes(id)))] : [];
   let toastTimer;
+  // One spread per species, in the same order as the editable evidence file.
+  const journalGroups = new Map();
+  for (const [id, entry] of Object.entries(evidence)) {
+    if (!journalGroups.has(entry.species)) journalGroups.set(entry.species, []);
+    journalGroups.get(entry.species).push([id, entry]);
+  }
+  const journalSpecies = [...journalGroups.keys()];
+  let journalIndex = 0;
 
   function storageNotice() { $('#save-notice').hidden = false; }
 
@@ -184,42 +194,110 @@
   function renderJournal() {
     const pending = Object.values(evidence).filter(entry => entry.status === 'draft').length;
     $('#archive-summary').textContent = `${journal.found.length} of ${available.length} available notes recorded · ${journal.expeditions} ${journal.expeditions === 1 ? 'report' : 'reports'} filed. ${pending} draft entries await species details and do not count toward completion.`;
+    const species = journalSpecies[journalIndex];
+    const entries = journalGroups.get(species) || [];
+    $('#journal-species-name').textContent = species || 'A new field journal';
+    $('#journal-region').textContent = regions[entries[0]?.[1].region]?.name || 'Region not yet assigned';
+    $('#journal-species-select').value = species || '';
     const grid = $('#archive-grid');
     grid.replaceChildren();
-    const groups = new Map();
-    for (const [id, entry] of Object.entries(evidence)) {
-      if (!groups.has(entry.species)) groups.set(entry.species, []);
-      groups.get(entry.species).push([id, entry]);
+    for (const [id, entry] of entries) {
+      const found = journal.found.includes(id);
+      const pending = !isReady(id);
+      const card = document.createElement('article');
+      card.className = `archive-entry ${pending ? 'pending' : found ? 'recorded' : 'locked'}`;
+      card.dataset.evidence = id;
+      const title = document.createElement('h4');
+      title.textContent = entry.title;
+      const label = document.createElement('small');
+      label.textContent = `${entry.kind === 'species' ? 'SPECIES' : 'HABIT'} · ${pending ? 'NOTES PENDING' : found ? 'RECORDED' : 'NOT YET RECORDED'}`;
+      const description = document.createElement('p');
+      description.textContent = pending
+        ? 'This entry is reserved for future field notes. No species details or habits have been confirmed here yet.'
+        : found ? entry.description : 'Return to this species’ observation sites to add the note to your journal.';
+      card.append(title, label, description);
+      grid.append(card);
     }
-    for (const [species, entries] of groups) {
-      const group = document.createElement('section');
-      group.className = 'journal-species';
-      const heading = document.createElement('h3');
-      heading.textContent = species;
-      const location = document.createElement('p');
-      location.className = 'journal-location';
-      location.textContent = regions[entries[0][1].region]?.name || 'Region not yet assigned';
-      group.append(heading, location);
-      for (const [id, entry] of entries) {
-        const found = journal.found.includes(id);
-        const pending = !isReady(id);
-        const card = document.createElement('article');
-        card.className = `archive-entry ${pending ? 'pending' : found ? 'recorded' : 'locked'}`;
-        card.dataset.evidence = id;
-        const title = document.createElement('h4');
-        title.textContent = entry.title;
-        const label = document.createElement('small');
-        label.textContent = `${entry.kind === 'species' ? 'SPECIES' : 'HABIT'} · ${pending ? 'NOTES PENDING' : found ? 'RECORDED' : 'NOT YET RECORDED'}`;
-        const description = document.createElement('p');
-        description.textContent = pending
-          ? 'This entry is reserved for future field notes. No species details or habits have been confirmed here yet.'
-          : found ? entry.description : 'Return to this species’ observation sites to add the note to your journal.';
-        card.append(title, label, description);
-        group.append(card);
-      }
-      grid.append(group);
+    grid.scrollTop = 0;
+
+    const gallery = $('#journal-images');
+    gallery.replaceChildren();
+    const illustrations = (Array.isArray(journalArt[species]) ? journalArt[species] : [])
+      .filter(art => typeof art?.image === 'string' && art.image.trim());
+    gallery.dataset.count = String(illustrations.length);
+    for (const art of illustrations) {
+      const figure = document.createElement('figure');
+      figure.className = 'journal-figure';
+      const image = document.createElement('img');
+      image.alt = art.alt || `${species} reference illustration`;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      const caption = document.createElement('figcaption');
+      caption.textContent = art.caption || image.alt;
+      image.addEventListener('error', () => {
+        const missing = document.createElement('p');
+        missing.className = 'journal-missing-image';
+        missing.textContent = 'Image unavailable. Check this illustration’s path in data/regions.js.';
+        figure.replaceChildren(missing, caption);
+      }, { once: true });
+      image.src = art.image;
+      figure.append(image, caption);
+      gallery.append(figure);
     }
+    if (!illustrations.length) {
+      const placeholder = document.createElement('div');
+      placeholder.className = 'journal-empty-art';
+      const title = document.createElement('span');
+      title.textContent = 'An illustration belongs here';
+      const detail = document.createElement('p');
+      detail.textContent = `This page is reserved for ${species || 'future species'} images. Add artwork in data/regions.js when it is ready.`;
+      placeholder.append(title, detail);
+      gallery.append(placeholder);
+    }
+    gallery.scrollTop = 0;
+    const firstPage = journalIndex * 2 + 1;
+    $('#journal-info-number').textContent = String(firstPage);
+    $('#journal-image-number').textContent = String(firstPage + 1);
+    $('#journal-position').textContent = species
+      ? `${species} · Pages ${firstPage}–${firstPage + 1} of ${journalSpecies.length * 2}`
+      : 'No species entries yet';
+    $('#journal-prev').disabled = journalIndex === 0;
+    $('#journal-next').disabled = journalIndex >= journalSpecies.length - 1;
+    $('#journal-species-select').disabled = !journalSpecies.length;
   }
+
+  function showJournalPage(page) {
+    $('#journal-book').dataset.mobilePage = page;
+    $('#journal-show-info').setAttribute('aria-pressed', String(page === 'information'));
+    $('#journal-show-images').setAttribute('aria-pressed', String(page === 'images'));
+  }
+
+  function turnJournal(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= journalSpecies.length || index === journalIndex) return;
+    journalIndex = index;
+    showJournalPage('information');
+    renderJournal();
+    // Only the current spread exists in the DOM. Restart the short settling
+    // animation without timers, cloning pages, or forced layout measurement.
+    const book = $('#journal-book');
+    book.getAnimations?.({ subtree: true }).forEach(animation => { animation.cancel(); animation.play(); });
+    book.classList.add('is-turning');
+    // A button becoming disabled must not strand keyboard focus.
+    if (document.activeElement === $('#journal-prev') && $('#journal-prev').disabled) $('#journal-next').focus();
+    if (document.activeElement === $('#journal-next') && $('#journal-next').disabled) $('#journal-prev').focus();
+  }
+
+  for (const species of journalSpecies) {
+    const option = document.createElement('option');
+    option.value = species;
+    option.textContent = species;
+    $('#journal-species-select').append(option);
+  }
+  $('#journal-prev').addEventListener('click', () => turnJournal(journalIndex - 1));
+  $('#journal-next').addEventListener('click', () => turnJournal(journalIndex + 1));
+  $('#journal-species-select').addEventListener('change', event => turnJournal(journalSpecies.indexOf(event.target.value)));
+  $('#journal-show-info').addEventListener('click', () => showJournalPage('information'));
+  $('#journal-show-images').addEventListener('click', () => showJournalPage('images'));
 
   $('#new-game').addEventListener('click', fresh);
   $('#replay').addEventListener('click', fresh);
@@ -244,6 +322,14 @@
   }));
   document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => $('#' + button.dataset.close).close()));
   document.addEventListener('keydown', event => {
+    if ($('#archive').open) {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input, textarea, select')) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        turnJournal(journalIndex + (event.key === 'ArrowRight' ? 1 : -1));
+      }
+      return;
+    }
     if (event.repeat || document.querySelector('dialog[open]') || !$('#story').classList.contains('active')) return;
     // Keep native keyboard activation on focused buttons; never advance twice.
     if (event.target.closest('input, textarea, select')) return;
