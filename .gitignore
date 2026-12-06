@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Local map-editor recovery backup (not published).
+LMC4730/data/regions.js.bak
+
 # Environment variables
 .env
 .env.local

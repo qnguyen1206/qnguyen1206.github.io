@@ -9,8 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="gate-themes.css">
-  <link rel="stylesheet" href="data/content-layer.css">
   <link rel="stylesheet" href="data/journal-book.css">
   <link rel="stylesheet" href="data/atlas.css">
 </head>
@@ -20,6 +18,7 @@
       <span id="map-progress" class="sr-only" role="status"></span>
       <div id="map-viewport" class="map-viewport" tabindex="0" role="region" aria-label="World map. Scroll or swipe to explore; Tab moves between region and creature markers.">
         <div id="world-map" class="world-map" role="group" aria-label="The six Gates and their creatures">
+          <img id="map-image" class="map-image" alt="" hidden decoding="async" draggable="false">
           <svg class="map-terrain" viewBox="0 0 1200 780" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <pattern id="trees" width="42" height="40" patternUnits="userSpaceOnUse"><path d="M21 8 10 27h22zM21 27v7" fill="none" stroke="#bed0a2" opacity=".13"/></pattern>
@@ -77,10 +76,16 @@
       <button id="journal-close" class="journal-close" data-close="archive" aria-label="Close field journal" title="Close book"><span aria-hidden="true">×</span></button>
     </div>
   </dialog>
-  <div id="toast" role="status" aria-live="polite"></div>
   <script src="data/regions.js"></script>
   <script src="data/evidence.js"></script>
   <script src="data/research.js"></script>
   <script src="atlas.js"></script>
+  <script type="module">
+    if (import.meta.hot) {
+      import.meta.hot.on('lmc4730:map-updated', () => {
+        if (window.self === window.top) window.location.reload();
+      });
+    }
+  </script>
 </body>
 </html>

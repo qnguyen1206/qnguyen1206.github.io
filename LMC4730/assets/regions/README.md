@@ -1,116 +1,236 @@
 # Map, journal, and research content
 
-The active game is now one world map. Clicking a region or creature opens its
-two-page journal spread. A research question unlocks one information note at a
-time. Wrong answers keep the note locked and give a hint; retries are unlimited.
-Existing journal discoveries are preserved. Drafts never count as completion.
+The game is one fullscreen world map. Clicking a region or creature opens its
+two-page journal spread: information on the left and images on the right.
+A research question unlocks one information note at a time. Wrong answers keep
+the note locked and give a hint; retries are unlimited. Draft notes never count
+toward completion. Correct answers and existing journal discoveries are saved.
 
-The map fills the viewport with only region labels and creature markers. The
-journal appears as just an open book, without a toolbar or surrounding panel.
-Turn pages using its bottom corners or the keyboard arrow keys. Close with the
-small mark in its upper corner, Escape, or a click outside the book. Artwork
-attribution is printed on the illustration page; source paths appear on hover.
+The journal appears as just an open book. Turn pages using its bottom corners
+or the keyboard arrow keys. Close with the small mark in its upper corner,
+Escape, or a click outside the book. On phones, turn from the information page
+to the image page before continuing to the next entry; swipe the map to reach
+other markers. Long notes scroll inside their page.
 
-## What to edit now
+## Drag-and-drop map editor
 
-- `../../data/regions.js`: map marker positions (`MYTHICAL_HUNT_MAP`), creature
-  images (`MYTHICAL_HUNT_JOURNAL_ART`), and region notes/images
-  (`MYTHICAL_HUNT_REGION_ENTRIES`). Coordinates are percentages on a schematic,
-  not canonical world geography. Letter medallions are placeholders for art.
-- `../../data/evidence.js`: creature identification and habit descriptions.
-- `../../data/research.js`: the clue, question, choices, correct answer, and retry
-  hint for each unlockable note. `answer` is zero-based: 0 = first choice.
-- `../../atlas.js`: active map, book navigation, quizzes, and progress saving.
-- `../../data/atlas.css`: map and quiz styling. `journal-book.css`: book styling.
+Run `npm run dev` from the repository root, then open
+`/LMC4730/map-editor.html` on that local server (use `localhost` or `127.0.0.1`).
+This is a separate authoring page, not a toolbar in the player's game.
 
-To add research, write the note, add a question with the exact same note ID in
-`research.js`, then set the note's status to `"ready"`. A ready note without a
-valid question still displays as pending. Region notes use IDs such as
-`region_forest`; creature notes use IDs such as `goblin_species`.
+1. Put the map and icon files inside `LMC4730/assets` first.
+2. Enter the map image path, such as `assets/regions/my-map.jpg`, and a short
+   description. Leave the path blank to keep the original map.
+3. Select a region or creature, then enter its icon image path. These paths
+   are relative to `LMC4730/index.html`, just like the data-file examples below.
+   Finish editing a field (Tab or click outside it), or use **Apply image
+   changes**, to refresh the artwork and save it.
+4. Drag an icon to place it. For precise positioning, use the X and Y fields.
+   Coordinates are percentages of the entire map, not the preview window.
+   Scroll or swipe the preview to reach other parts of the map.
+5. Wait for **Saved** in the save status. On the local development server,
+   positions save automatically after dropping an icon or pausing X/Y edits.
+   **Save now** can also save immediately or retry a failed save.
+6. The running game refreshes to show the new layout. The editor stays open.
 
-There are currently 10 challenges: seven Goblin observations plus three region
-assignment notes (Tree of Life, Realm of the Dead, Deep Sea). Other species and
-the other three region descriptions remain drafts until you write them.
+Local saving updates only the map block in `LMC4730/data/regions.js`. All book
+images, region information, and other file content are preserved. Before each
+change, the previous file is saved as `LMC4730/data/regions.js.bak` (a rolling
+one-save backup, ignored by Git). Copy that backup over `regions.js` if you need
+to recover the previous version. No image files are uploaded or modified.
 
-Each of the six regions and nine creatures has two numbered pages. Browsing art
-does not unlock research. On phones, turn from the information page to the image
-page before continuing to the next entry. Swipe the map to reach other markers.
-A correct answer and its unlocked note persist on reload.
+**Restore opening layout** restores the map settings this tab originally
+loaded, with confirmation, and saves that restoration locally too. Research
+progress is separate from map editing. If another tab or the IDE changes the
+map block, saving pauses with a conflict message instead of overwriting it.
+Download a copy of your unsaved layout before reloading to resolve a conflict.
+Wait for confirmation before closing; failed saves retain your draft in the tab.
 
-The earlier `game.js` and `data/dialogue.js` are kept as unused reference files;
-they are no longer loaded by the website. The notes below about scene backgrounds
-describe that archived version, not active map navigation.
+On a published site or `npm run preview`, direct file saving is unavailable.
+Use **Download regions.js**, replace `LMC4730/data/regions.js` with the downloaded
+file, then refresh/rebuild. The local save endpoint is not included in the
+production site and accepts writes only from the same local development origin.
 
-## Region images
+Book pictures remain in `regions.js`: section 3 for creatures and section 4
+for regions. Changing an icon in the editor does not change its book pictures.
+The following guide covers these image lists and direct data-file editing.
 
-Place your region images in this folder. Suggested names:
+## Quick guide: map, icons, and book images
 
-- `warden-base.jpg`
-- `tree_of_life.jpg`
-- `root-mine.jpg`
-- `realm-of-the-dead.jpg`
-- `deep-sea.jpg`
-- `castle-in-the-sky.jpg`
-- `land-of-fire.jpg`
-- `mummelseekonig-swamp.jpg`
+All four settings are in `LMC4730/data/regions.js`, in numbered sections.
+Put your image files in `LMC4730/assets` or a folder inside it, then edit the
+matching setting and refresh the game. All assets are copied into the build.
+Paths are relative to `LMC4730/index.html`: use `assets/regions/my-map.jpg`,
+not `../assets/...` or a Windows path. Match the filename's capitalization.
 
-After adding an image, open `../../data/regions.js` and set its path, for example:
+| What you want to change | Where to edit in `regions.js` |
+| --- | --- |
+| Whole map image | Section 1: `MYTHICAL_HUNT_MAP.image` |
+| Region icon image and position | Section 1: `MYTHICAL_HUNT_MAP.regions.forest` (or another region) |
+| Creature icon image and position | Section 1: `MYTHICAL_HUNT_MAP.creatures.Goblin` (or another species) |
+| Region display name | Section 2: `MYTHICAL_HUNT_REGIONS.forest.name` |
+| Creature images inside the book | Section 3: `MYTHICAL_HUNT_JOURNAL_ART.Goblin` |
+| Region images inside the book | Section 4: `MYTHICAL_HUNT_REGION_ENTRIES.region_forest.images` |
 
-`forest: { name: "Tree of Life", image: "assets/regions/tree_of_life.jpg" }`
+These are independent: replacing the map image does not replace icons or book
+images, and replacing an icon does not replace its creature's book pictures.
+Use the existing entries; do not paste a second copy of a whole data object.
 
-The current forest setup in `../../data/regions.js` uses:
+### 1. Replace the world map
 
-- `assets/forest.jpg`: sunlit forest clearings and daylight shelter observations.
-- `assets/forest-1.jpg`: dense woodland for creature encounters.
-- `assets/forest-2.jpg`: the Goblin trail and identification observation.
-- `assets/regions/tree_of_life.jpg`: the Tree of Life field maps.
-
-Change `forest.image` for the default story background, or a path under
-`forest.sceneImages` for one particular scene. Scene IDs match `dialogue.js`.
-Use `forest.imagePositions` to adjust a photo's crop (for example, `center bottom`).
-The title and ending use `forest.jpg`, selected in `../../data/content-layer.css`.
-All files in `LMC4730/assets` are copied into the production build automatically.
-
-## Story and field notes
-
-Creature portraits are configured by scene under `MYTHICAL_HUNT_CREATURE_ART`
-in `../../data/regions.js`: `goblin.jpg` for individual observations,
-`goblin-1.jpg` for underground groups, and `chupa.jpg` for the Chupacabra page.
-These illustrations do not unlock unfinished evidence. They are displayed whole,
-without cropping or removing source markings.
-
-## Field journal book
-
-Each creature has exactly two numbered pages: information and habits on the left,
-illustrations on the right. Previous/Next or the creature selector changes the
-spread. On narrow screens, Information/Images switches between its two pages.
-Long notes scroll within their page; the book controls stay in place.
-
-Edit `MYTHICAL_HUNT_JOURNAL_ART` at the bottom of `../../data/regions.js` to
-change the journal's images, independently of scene portraits. Each species name
-matches `species` in `../../data/evidence.js`. Add objects with `image`, `alt`,
-and `caption` inside its list. Example:
+Put your map file at `LMC4730/assets/regions/my-map.jpg`. At the top of
+`MYTHICAL_HUNT_MAP`, replace these two settings:
 
 ```js
-Troll: [
-  { image: "assets/troll.jpg", alt: "Describe your Troll image", caption: "Troll reference" },
+image: "assets/regions/my-map.jpg",
+imageAlt: "Describe your world map",
+```
+
+The custom image keeps its proportions and fills the screen. If the map and
+screen have different shapes, pan to reach the rest of the image; the source
+is never stretched or permanently cropped. Coordinates remain attached to the
+same points on the image when the screen changes size. Use a reasonably sized
+image to keep loading fast.
+
+An empty `image: ""` or a failed image load falls back to the built-in map.
+On a custom map, region icons open their pages. The built-in map's invisible
+land shapes are disabled, so they cannot open the wrong region over your art.
+
+### 2. Replace and position a map icon
+
+For a creature, edit its existing entry in `MYTHICAL_HUNT_MAP.creatures`:
+
+```js
+Goblin: {
+  image: "assets/goblin-icon.png",
+  x: 25,
+  y: 40,
+  mark: "G",
+},
+```
+
+For a region, edit its entry in `MYTHICAL_HUNT_MAP.regions`:
+
+```js
+forest: {
+  image: "assets/regions/forest-icon.png",
+  x: 30,
+  y: 15,
+  symbol: "♧",
+},
+```
+
+The example icon files must be added before using those paths. An empty or
+broken icon image displays the fallback `mark` (creature) or `symbol` (region).
+
+- `x` and `y` are percentages from `0` to `100` of the entire map, not the
+  visible portion of the screen. Larger `x` moves right; larger `y` moves down.
+- `x: 50, y: 50` places the marker's center, including its label, at map center.
+- Keep some margin from the edges; a centered marker at `0` or `100` can clip.
+- For a specific image pixel: `x = pixelX / imageWidth * 100` and
+  `y = pixelY / imageHeight * 100`. Measure from the image's top-left corner.
+- Moving a creature's icon does not change its assigned region. Assignments
+  remain in `evidence.js`.
+
+### 3. Replace pictures inside the book
+
+Change a creature's image list in section 3, or a region's `images` list in
+section 4. Each picture has `image`, `alt`, and `caption`. Add more objects to
+show more pictures; use an empty list `[]` to reserve the illustration page.
+The next two sections show examples.
+
+## Region book images
+
+In `../../data/regions.js`, find the region's entry under
+`MYTHICAL_HUNT_REGION_ENTRIES` and add an object to its `images` list:
+
+```js
+images: [
+  {
+    image: "assets/regions/tree_of_life.jpg",
+    alt: "Tree of Life regional map",
+    caption: "Tree of Life — regional reference",
+  },
+  {
+    image: "assets/forest.jpg",
+    alt: "Sunlight among tall forest trees",
+    caption: "Forest — environment reference",
+  },
 ],
 ```
 
-An empty list keeps the image page reserved for later. Adding art does not record
-evidence. Goblin currently uses `goblin.jpg`, `goblin-1.jpg`, and `goblin-2.jpg`;
-Chupacabra uses `chupa.jpg`. The left page still reads from `evidence.js`, preserving
-recorded, not-yet-recorded, and draft notes. Species order follows that file.
+The Tree of Life currently uses `assets/regions/tree_of_life.jpg` and
+`assets/forest.jpg`. Additional supplied images, including `assets/forest-1.jpg`
+and `assets/forest-2.jpg`, are kept for future use. To display them, add them to
+a region's `images` list. An empty list reserves the image page for later.
 
-Book layout and colors are in `../../data/journal-book.css`.
+Do not add `image` to `MYTHICAL_HUNT_REGIONS.forest`: that section only controls
+names. Region map icons belong in `MYTHICAL_HUNT_MAP.regions.forest.image`,
+while region book pictures belong in the `images` list shown above.
 
-- Edit every scene's narration, speakers, choices, and destinations in `../../data/dialogue.js`.
-- Edit species descriptions and habits in `../../data/evidence.js`.
-- Non-Goblin entries have a blank description and `status: "draft"`. They are visible as notes pending, not collectible evidence.
-- To finish one: write the observation scene, fill the evidence description, change its status to `"ready"`, and add its evidence ID to a record choice. See the Goblin scenes as examples.
-- Keep the `next` destination on that choice so the player can return and keep exploring. Kitsune has no assigned region until you choose one; sky, fire, and swamp species are intentionally unassigned.
+## Creature book images
 
-Run `npm run test:lmc4730` from the repository root to check routes, evidence IDs, and image paths.
+Edit each species' list under `MYTHICAL_HUNT_JOURNAL_ART` in
+`../../data/regions.js`. Keys must match the `species` names in `evidence.js`.
+For example:
 
-This version uses new field-journal saves. The older story's saves are left untouched but are not imported, because those clues do not describe species or habits.
+```js
+Troll: [
+  {
+    image: "assets/troll.jpg",
+    alt: "Describe your Troll image",
+    caption: "Troll reference",
+  },
+],
+```
 
+Goblin uses `goblin.jpg`, `goblin-1.jpg`, and `goblin-2.jpg`; Chupacabra uses
+`chupa.jpg`. Other species have empty lists ready for artwork. Images are shown
+whole without removing source markings. Attribution is printed on the image
+page; source paths appear on hover. Browsing art does not unlock information.
+
+Changing these book pictures never changes a creature's map icon. Edit that
+separately in section 1 as shown in the quick guide.
+
+## Information and research questions
+
+There are currently 10 challenges: seven Goblin observations and three region
+assignment notes (Tree of Life, Realm of the Dead, Deep Sea). Other species and
+the other three region descriptions remain drafts until you write them.
+Kitsune has no assigned region; sky, fire, and swamp species are intentionally
+unassigned. The map and journal preserve those gaps rather than invent lore.
+
+To finish a draft:
+
+1. Write its `description` in `evidence.js` for a creature or
+   `MYTHICAL_HUNT_REGION_ENTRIES` in `regions.js` for a region.
+2. Add a question with the exact same note ID in `research.js`, such as
+   `goblin_species` or `region_sky`.
+3. Provide an `observation`, `prompt`, at least two distinct `options`, the
+   correct `answer` index, and a retry `hint`. The answer index starts at zero:
+   `0` means the first choice.
+4. Change the note's `status` from `"draft"` to `"ready"`.
+
+A ready note without a valid question still appears as pending. A question
+unlocks only its matching note, not the entire creature or region.
+
+## Other files
+
+- `../../data/evidence.js`: creature identification and habit descriptions.
+- `../../data/research.js`: observations, questions, choices, correct answers,
+  and retry hints for each unlockable note.
+- `../../atlas.js`: map interactions, book navigation, quizzes, and saving.
+- `../../map-editor.html` and `../../map-editor.js`: the separate drag-and-drop
+  editor and downloadable map configuration.
+- `../../data/map-config.js`: shared map-image sizing and configuration helpers.
+- `../../styles.css`: shared page defaults and typography.
+- `../../data/atlas.css`: map and research challenge styling.
+- `../../data/journal-book.css`: book layout, colors, and page controls.
+- `../../data/map-editor.css`: authoring-page layout and controls.
+
+The earlier scene engine, dialogue file, and scene-only styles were removed.
+Their previous versions remain recoverable from Git history; they are not
+inputs to the current game.
+
+Run `npm run test:lmc4730` from the repository root to check map and journal
+data, research questions, image paths, and gameplay behavior.

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map editor — Mythical Hunt</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="data/atlas.css">
+  <link rel="stylesheet" href="data/map-editor.css">
+</head>
+<body class="map-editor">
+  <header class="editor-header">
+    <div>
+      <p class="editor-eyebrow">MYTHICAL HUNT · AUTHORING</p>
+      <h1>Map editor</h1>
+    </div>
+    <a href="./" target="_blank" rel="noopener">Open game <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="editor-workspace">
+    <aside class="editor-settings" aria-label="Map settings">
+      <section class="editor-section" aria-labelledby="editor-artwork-heading">
+        <h2 id="editor-artwork-heading">Map artwork</h2>
+        <p class="editor-help">Place images in <code>LMC4730/assets</code> first, then enter their paths here.</p>
+        <div class="editor-field">
+          <label for="editor-map-image">Map image path</label>
+          <input id="editor-map-image" type="text" placeholder="assets/regions/my-map.jpg" autocomplete="off" spellcheck="false" aria-describedby="editor-map-image-help">
+          <p id="editor-map-image-help" class="editor-help">Leave blank to use the original map.</p>
+        </div>
+        <div class="editor-field">
+          <label for="editor-map-alt">Map description</label>
+          <input id="editor-map-alt" type="text" placeholder="World map of the six Gates" aria-describedby="editor-map-alt-help">
+          <p id="editor-map-alt-help" class="editor-help">A short description for screen readers.</p>
+        </div>
+      </section>
+
+      <section class="editor-section" aria-labelledby="editor-marker-heading">
+        <h2 id="editor-marker-heading">Selected icon</h2>
+        <div class="editor-field">
+          <label for="editor-target">Region or creature</label>
+          <select id="editor-target" aria-describedby="editor-position-help"></select>
+        </div>
+        <div class="editor-field">
+          <label for="editor-icon-image">Icon image path</label>
+          <input id="editor-icon-image" type="text" placeholder="assets/my-icon.png" autocomplete="off" spellcheck="false" aria-describedby="editor-icon-image-help">
+          <p id="editor-icon-image-help" class="editor-help">Leave blank to use the symbol or initial. Book pictures are separate.</p>
+        </div>
+        <div class="editor-coordinates">
+          <div class="editor-field">
+            <label for="editor-x">X position (%)</label>
+            <input id="editor-x" type="number" min="0" max="100" step="0.01" inputmode="decimal" aria-describedby="editor-position-help">
+          </div>
+          <div class="editor-field">
+            <label for="editor-y">Y position (%)</label>
+            <input id="editor-y" type="number" min="0" max="100" step="0.01" inputmode="decimal" aria-describedby="editor-position-help">
+          </div>
+        </div>
+        <p id="editor-position-help" class="editor-help">Drag an icon, or enter its position. On a focused icon, arrow keys move 0.5%; Shift + arrow moves 5%. X moves right; Y moves down. Values refer to the whole map. Keep icons away from the edges to avoid clipping.</p>
+        <button id="editor-load" class="editor-secondary" type="button">Apply image changes</button>
+      </section>
+
+      <section class="editor-section editor-save" aria-labelledby="editor-save-heading">
+        <h2 id="editor-save-heading">Save your map</h2>
+        <p id="editor-save-help" class="editor-help">Checking whether this site can save local files…</p>
+        <p id="editor-save-status" class="editor-status" role="status" aria-live="polite" aria-atomic="true">Connecting to local saving…</p>
+        <button id="editor-save" class="editor-primary" type="button" hidden>Save now</button>
+        <button id="editor-export" class="editor-secondary" type="button">Download regions.js</button>
+        <button id="editor-reset" class="editor-secondary" type="button">Restore opening layout</button>
+        <p id="editor-status" class="editor-status" role="status" aria-live="polite" aria-atomic="true">Loading the map editor…</p>
+        <p class="editor-help editor-book-note">Book images remain editable in sections 3 and 4 of <code>regions.js</code>.</p>
+      </section>
+    </aside>
+
+    <section class="editor-preview-panel" aria-labelledby="editor-preview-heading">
+      <div class="editor-preview-header">
+        <h2 id="editor-preview-heading">Map preview</h2>
+        <p>Drag icons to place them. Scroll or swipe to explore.</p>
+      </div>
+      <iframe id="editor-preview" title="Interactive map preview" sandbox="allow-scripts allow-same-origin"></iframe>
+    </section>
+  </main>
+
+  <script src="data/regions.js"></script>
+  <script src="data/map-config.js"></script>
+  <script src="data/map-autosave.js"></script>
+  <script src="map-editor.js"></script>
+</body>
+</html>

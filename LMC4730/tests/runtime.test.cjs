@@ -36,9 +36,9 @@ class Element {
   }
 }
 const walk = node => [node, ...node.children.flatMap(walk)];
-function boot({ saved = new Map(), blocked = false, mobile = false, editContent } = {}) {
+function boot({ saved = new Map(), blocked = false, mobile = false, editContent, resizeObserver = true } = {}) {
   const storage = new Map(saved), elements = new Map(), controls = [], events = new Map();
-  const mediaListeners = [];
+  const mediaListeners = [], resizeObservers = [], windowEvents = new Map();
   const media = { matches: mobile, addEventListener(name, listener) { if (name === 'change') mediaListeners.push(listener); } };
   for (const [, tag, attributes] of readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<(\w+)\b([^>]*)>/g)) {
     const id = attributes.match(/\bid="([^"]+)"/)?.[1];
@@ -51,13 +51,25 @@ function boot({ saved = new Map(), blocked = false, mobile = false, editContent 
     if (control) { node.dataset[control[1]] = control[2]; controls.push(node); }
   }
   const get = id => [...elements.values()].flatMap(walk).find(node => node.id === id);
+  Object.assign(get('map-viewport'), { clientWidth: 1440, clientHeight: 900 });
   const document = {
     querySelector: selector => selector.startsWith('#') ? get(selector.slice(1)) || null : null,
     querySelectorAll: selector => controls.filter(node => Object.hasOwn(node.dataset, selector.slice(6, -1))),
     createElement: tag => new Element(tag),
     addEventListener(name, handler) { if (!events.has(name)) events.set(name, []); events.get(name).push(handler); },
   };
-  const context = vm.createContext({ window: { matchMedia: () => media }, document, localStorage: {
+  const browserWindow = {
+    matchMedia: () => media,
+    addEventListener(name, handler) {
+      if (!windowEvents.has(name)) windowEvents.set(name, []);
+      windowEvents.get(name).push(handler);
+    },
+  };
+  if (resizeObserver) browserWindow.ResizeObserver = class {
+    constructor(callback) { this.callback = callback; resizeObservers.push(this); }
+    observe(target) { this.target = target; }
+  };
+  const context = vm.createContext({ window: browserWindow, document, localStorage: {
     getItem(key) { if (blocked) throw new Error('Unavailable'); return storage.get(key) ?? null; },
     setItem(key, value) { if (blocked) throw new Error('Unavailable'); storage.set(key, String(value)); },
   } });
@@ -74,6 +86,17 @@ function boot({ saved = new Map(), blocked = false, mobile = false, editContent 
     marker.click();
   };
   const resize = mobile => { media.matches = mobile; mediaListeners.forEach(listener => listener(media)); };
+  const resizeMap = (width, height) => {
+    const viewport = get('map-viewport');
+    Object.assign(viewport, { clientWidth: width, clientHeight: height });
+    resizeObservers.filter(observer => observer.target === viewport).forEach(observer => observer.callback([{ target: viewport }]));
+    (windowEvents.get('resize') || []).forEach(listener => listener());
+  };
+  const loadMap = (width, height) => {
+    const image = get('map-image');
+    Object.assign(image, { naturalWidth: width, naturalHeight: height });
+    image.dispatch('load');
+  };
   const card = id => get('archive-grid').children.find(node => node.dataset.evidence === id);
   function start(id) {
     const note = notes[id];
@@ -91,7 +114,8 @@ function boot({ saved = new Map(), blocked = false, mobile = false, editContent 
     (events.get('keydown') || []).forEach(handler => handler({ key, target, preventDefault() { prevented = true; }, ...extra }));
     return prevented;
   }
-  return { get, storage, controls, notes, research, open, card, start, answer, keydown, resize, read: key => JSON.parse(storage.get(key) || '{}') };
+  return { get, storage, controls, notes, research, open, card, start, answer, keydown, resize, resizeMap, loadMap,
+    content: context.window, read: key => JSON.parse(storage.get(key) || '{}') };
 }
 
 test('six region labels and nine creature icons open exactly their own spread', () => {
@@ -309,13 +333,190 @@ test('malformed or blocked storage does not prevent research in this session', (
   }
 });
 test('region and creature image pages preserve supplied art and missing-image fallbacks', () => {
-  const game = boot(); game.open('region:forest'); assert.equal(game.get('journal-images').children.length, 2);
-  assert.equal(game.get('journal-image-credits').hidden, false);
-  game.open('species:Goblin'); assert.equal(game.get('journal-images').children.length, 3);
+  const game = boot({ editContent(window) {
+    window.MYTHICAL_HUNT_JOURNAL_ART.Goblin = [{ image: 'assets/goblin-1.jpg', alt: 'Test illustration', caption: 'Test caption' }];
+    window.MYTHICAL_HUNT_REGION_ENTRIES.region_sky.images = [];
+  } });
+  game.open('region:forest');
+  const regionImages = game.content.MYTHICAL_HUNT_REGION_ENTRIES.region_forest.images;
+  assert.equal(game.get('journal-images').dataset.count, String(regionImages.length));
+  assert.equal(game.get('journal-image-credits').hidden, !regionImages.length);
+  game.open('species:Goblin'); assert.equal(game.get('journal-images').children.length, 1);
   assert.equal(game.get('journal-image-credits').hidden, false);
   const figure = game.get('journal-images').children[0]; figure.children[0].dispatch('error');
   assert.equal(figure.children[0].className, 'journal-missing-image');
   game.open('region:sky'); assert.equal(game.get('journal-images').children[0].className, 'journal-empty-art');
   assert.equal(game.get('journal-image-credits').hidden, true);
   assert.equal(game.storage.size, 0);
+});
+
+test('blank map artwork keeps the illustrated map without requesting an empty URL', () => {
+  for (const value of ['', '   ', undefined, null]) {
+    const game = boot({ editContent(window) { window.MYTHICAL_HUNT_MAP.image = value; } });
+    assert.equal(game.get('world-map').dataset.artwork, 'illustrated');
+    assert.equal(game.get('map-image').hidden, true);
+    assert.equal(game.get('map-image').src, undefined);
+    game.resizeMap(390, 844);
+    assert.ok(!game.get('world-map').style.width && !game.get('world-map').style.height);
+    game.open('species:Goblin');
+    assert.equal(game.get('journal-book').dataset.entry, 'species:Goblin');
+  }
+});
+
+test('custom artwork replaces the map only after loading and falls back on failure', () => {
+  const game = boot({ editContent(window) {
+    window.MYTHICAL_HUNT_MAP.image = '  assets/forest.jpg  ';
+    window.MYTHICAL_HUNT_MAP.imageAlt = 'A test map of the six regions';
+  } });
+  const image = game.get('map-image'), canvas = game.get('world-map');
+  assert.equal(image.src, 'assets/forest.jpg');
+  assert.equal(image.alt, 'A test map of the six regions');
+  assert.equal(image.hidden, true);
+  assert.equal(canvas.dataset.artwork, 'illustrated');
+  game.loadMap(2400, 1200);
+  assert.equal(image.hidden, false);
+  assert.equal(canvas.dataset.artwork, 'custom');
+  assert.equal(canvas.style.width, '1800px');
+  assert.equal(canvas.style.height, '900px');
+  image.dispatch('error');
+  assert.equal(image.hidden, true);
+  assert.equal(canvas.dataset.artwork, 'illustrated');
+  assert.equal(canvas.style.width, '');
+  assert.equal(canvas.style.height, '');
+  game.resizeMap(390, 844);
+  assert.equal(canvas.style.width, '');
+  assert.equal(canvas.style.height, '');
+  const shape = new Element('path'); shape.dataset.regionShape = 'forest';
+  canvas.dispatch('click', { target: shape });
+  assert.equal(game.get('journal-book').dataset.entry, 'region:forest');
+  assert.equal(game.storage.size, 0);
+});
+
+test('failed initial artwork and invalid image dimensions never replace the working map', () => {
+  for (const dimensions of [null, [0, 1200], [2400, 0], [NaN, 1200], [2400, Infinity]]) {
+    const game = boot({ editContent(window) { window.MYTHICAL_HUNT_MAP.image = 'assets/forest.jpg'; } });
+    if (dimensions) game.loadMap(...dimensions); else game.get('map-image').dispatch('error');
+    assert.equal(game.get('map-image').hidden, true);
+    assert.equal(game.get('world-map').dataset.artwork, 'illustrated');
+    assert.ok(!game.get('world-map').style.width && !game.get('world-map').style.height);
+    game.open('region:sea');
+    assert.equal(game.get('journal-book').dataset.entry, 'region:sea');
+  }
+});
+
+test('custom artwork keeps its own aspect ratio on desktop, mobile, and resize fallback', () => {
+  for (const resizeObserver of [true, false]) {
+    for (const ratio of [2, 0.5]) {
+      const game = boot({ resizeObserver, editContent(window) { window.MYTHICAL_HUNT_MAP.image = 'assets/forest.jpg'; } });
+      game.loadMap(1200 * ratio, 1200);
+      for (const [width, height] of [[1440, 900], [390, 844], [320, 568], [1000, 300], [2200, 900]]) {
+        game.resizeMap(width, height);
+        const canvas = game.get('world-map');
+        const actualWidth = parseFloat(canvas.style.width), actualHeight = parseFloat(canvas.style.height);
+        assert.equal(actualWidth, Math.max(1100, width, height * ratio));
+        assert.equal(actualHeight, actualWidth / ratio);
+        assert.ok(actualWidth >= width && actualHeight >= height, 'Map artwork must fill the viewport without cropping its canvas.');
+        for (const marker of [...game.get('map-regions').children, ...game.get('map-creatures').children]) {
+          const config = marker.dataset.region
+            ? game.content.MYTHICAL_HUNT_MAP.regions[marker.dataset.region]
+            : game.content.MYTHICAL_HUNT_MAP.creatures[marker.dataset.species];
+          assert.equal(marker.style.left, `${config.x}%`);
+          assert.equal(marker.style.top, `${config.y}%`);
+        }
+      }
+    }
+  }
+});
+
+test('a custom map ignores invisible illustrated land hitboxes while every marker still works', () => {
+  const game = boot({ editContent(window) { window.MYTHICAL_HUNT_MAP.image = 'assets/forest.jpg'; } });
+  game.loadMap(2400, 1200);
+  const shape = new Element('path'); shape.dataset.regionShape = 'sea';
+  game.get('world-map').dispatch('click', { target: shape });
+  assert.equal(game.get('archive').open, false);
+  for (const marker of [...game.get('map-regions').children, ...game.get('map-creatures').children]) {
+    marker.click();
+    assert.equal(game.get('archive').open, true);
+    assert.equal(game.get('journal-book').dataset.entry,
+      marker.dataset.region ? `region:${marker.dataset.region}` : `species:${marker.dataset.species}`);
+    game.get('archive').close();
+  }
+});
+
+test('map, region icons, creature icons, and book illustrations can use independent artwork', () => {
+  const game = boot({ editContent(window) {
+    window.MYTHICAL_HUNT_MAP.image = 'assets/forest.jpg';
+    window.MYTHICAL_HUNT_MAP.regions.forest.image = 'assets/forest-1.jpg';
+    window.MYTHICAL_HUNT_MAP.creatures.Goblin.image = 'assets/goblin-1.jpg';
+    window.MYTHICAL_HUNT_REGION_ENTRIES.region_forest.images = [
+      { image: 'assets/regions/tree_of_life.jpg', alt: 'Region test art', caption: 'Region caption' },
+    ];
+    window.MYTHICAL_HUNT_JOURNAL_ART.Goblin = [
+      { image: 'assets/goblin-2.jpg', alt: 'Creature test art', caption: 'Creature caption' },
+    ];
+  } });
+  game.loadMap(2400, 1200);
+  const region = game.get('map-regions').children.find(node => node.dataset.region === 'forest');
+  const creature = game.get('map-creatures').children.find(node => node.dataset.species === 'Goblin');
+  assert.equal(game.get('map-image').src, 'assets/forest.jpg');
+  assert.equal(region.children[0].children[0].src, 'assets/forest-1.jpg');
+  assert.equal(creature.children[0].children[0].src, 'assets/goblin-1.jpg');
+  game.open('region:forest');
+  let figure = game.get('journal-images').children[0];
+  assert.equal(figure.children[0].src, 'assets/regions/tree_of_life.jpg');
+  assert.equal(figure.children[0].alt, 'Region test art');
+  assert.equal(figure.children[1].textContent, 'Region caption');
+  game.open('species:Goblin');
+  figure = game.get('journal-images').children[0];
+  assert.equal(figure.children[0].src, 'assets/goblin-2.jpg');
+  assert.equal(figure.children[0].alt, 'Creature test art');
+  assert.equal(figure.children[1].textContent, 'Creature caption');
+  assert.equal(game.storage.size, 0, 'Changing art never unlocks research.');
+});
+
+test('region and creature icons restore their glyphs when images fail or are blank', () => {
+  for (const image of ['assets/not-present.jpg', '', '   ']) {
+    const game = boot({ editContent(window) {
+      window.MYTHICAL_HUNT_MAP.regions.forest.image = image;
+      window.MYTHICAL_HUNT_MAP.regions.forest.symbol = 'F';
+      window.MYTHICAL_HUNT_MAP.creatures.Goblin.image = image;
+      window.MYTHICAL_HUNT_MAP.creatures.Goblin.mark = 'G';
+    } });
+    const region = game.get('map-regions').children.find(node => node.dataset.region === 'forest');
+    const creature = game.get('map-creatures').children.find(node => node.dataset.species === 'Goblin');
+    for (const [marker, glyph] of [[region, 'F'], [creature, 'G']]) {
+      const badge = marker.children[0];
+      if (image.trim()) {
+        assert.equal(badge.children[0].tagName, 'img');
+        assert.equal(badge.children[0].alt, '');
+        assert.ok(badge.classList.contains('has-image'));
+        badge.children[0].dispatch('error');
+        assert.equal(badge.children[0].textContent, glyph);
+      } else {
+        assert.equal(badge.textContent, glyph);
+        assert.equal(badge.children.length, 0);
+      }
+      assert.equal(badge.classList.contains('has-image'), false);
+      marker.click();
+      assert.equal(game.get('archive').open, true);
+      game.get('archive').close();
+    }
+  }
+});
+
+test('marker positions retain valid percentages and safely handle out-of-range or invalid values', () => {
+  const cases = [[0, 0], [100, 100], [12.345, 12.345], [-20, 0], [180, 100],
+    [NaN, 50], [Infinity, 50], [-Infinity, 50], [undefined, 50], [null, 50], ['20', 50], ['', 50]];
+  for (const [value, expected] of cases) {
+    const game = boot({ editContent(window) {
+      Object.assign(window.MYTHICAL_HUNT_MAP.regions.forest, { x: value, y: value });
+      Object.assign(window.MYTHICAL_HUNT_MAP.creatures.Goblin, { x: value, y: value });
+    } });
+    const region = game.get('map-regions').children.find(node => node.dataset.region === 'forest');
+    const creature = game.get('map-creatures').children.find(node => node.dataset.species === 'Goblin');
+    for (const marker of [region, creature]) {
+      assert.equal(marker.style.left, `${expected}%`);
+      assert.equal(marker.style.top, `${expected}%`);
+    }
+  }
 });

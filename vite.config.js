@@ -1,12 +1,17 @@
 import { defineConfig } from 'vite'
 import { resolve } from 'path'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
+import { lmc4730MapEditorPlugin } from './scripts/lmc4730-map-editor-plugin.js'
 
 export default defineConfig({
   base: './',
 
    plugins: [
+    lmc4730MapEditorPlugin(),
     viteStaticCopy({
+      // The map editor handles its own save notifications. Avoid reloading an
+      // authoring tab in the middle of a drag whenever its data file is saved.
+      watch: { reloadPageOnChange: false },
       targets: [
         {
           src: 'LMC3206/data/*.json',
@@ -21,7 +26,7 @@ export default defineConfig({
           dest: 'LMC4730'
         },
         {
-          src: 'LMC4730/gate-themes.css',
+          src: 'LMC4730/map-editor.js',
           dest: 'LMC4730'
         },
         {
@@ -57,6 +62,7 @@ export default defineConfig({
         library: resolve(__dirname, 'library.html'),
         'pokemon-tcg-tracker': resolve(__dirname, 'pokemon-tcg-tracker/index.html'),
         'LMC4730': resolve(__dirname, 'LMC4730/index.html'),
+        'LMC4730-map-editor': resolve(__dirname, 'LMC4730/map-editor.html'),
         'LMC3206': resolve(__dirname, 'LMC3206/index.html')
       },
     },

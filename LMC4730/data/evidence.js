@@ -1,6 +1,5 @@
 // MYTHICAL HUNT — SPECIES & HABIT FIELD JOURNAL
 // Edit creature notes here. Unlock questions now live in research.js.
-// The former novel-style dialogue is retained in dialogue.js as an unused reference.
 //
 // ENTRY FIELDS
 //   species:     the creature this note describes.
@@ -93,7 +92,7 @@ window.MYTHICAL_HUNT_EVIDENCE = {
 
   // ========================================================================
   // TREE OF LIFE — CHUPACABRA (FILL IN LATER)
-  // Scene to edit: chupa_gate in dialogue.js.
+  // Add matching unlock questions in research.js when these notes are ready.
   // ========================================================================
 
   chupa_species: {
@@ -116,7 +115,7 @@ window.MYTHICAL_HUNT_EVIDENCE = {
 
   // ========================================================================
   // TREE OF LIFE — TROLL (FILL IN LATER)
-  // Scene to edit: troll_gate in dialogue.js.
+  // Add matching unlock questions in research.js when these notes are ready.
   // ========================================================================
 
   troll_species: {
@@ -139,7 +138,7 @@ window.MYTHICAL_HUNT_EVIDENCE = {
 
   // ========================================================================
   // TREE OF LIFE — GOLEM (FILL IN LATER)
-  // Scene to edit: golem_gate in dialogue.js.
+  // Add matching unlock questions in research.js when these notes are ready.
   // ========================================================================
 
   golem_species: {
@@ -162,7 +161,7 @@ window.MYTHICAL_HUNT_EVIDENCE = {
 
   // ========================================================================
   // TREE OF LIFE — ERLKING (FILL IN LATER)
-  // Scene to edit: erlking_gate in dialogue.js.
+  // Add matching unlock questions in research.js when these notes are ready.
   // ========================================================================
 
   erlking_species: {
@@ -185,7 +184,7 @@ window.MYTHICAL_HUNT_EVIDENCE = {
 
   // ========================================================================
   // REALM OF THE DEAD — JIANGSHI (FILL IN LATER)
-  // Scene to edit: jiangshi_gate in dialogue.js.
+  // Add matching unlock questions in research.js when these notes are ready.
   // ========================================================================
 
   jiangshi_species: {
@@ -208,7 +207,7 @@ window.MYTHICAL_HUNT_EVIDENCE = {
 
   // ========================================================================
   // THE DEEP SEA — MERMAID (FILL IN LATER)
-  // Scene to edit: mermaid_gate in dialogue.js.
+  // Add matching unlock questions in research.js when these notes are ready.
   // ========================================================================
 
   mermaid_species: {
@@ -231,7 +230,7 @@ window.MYTHICAL_HUNT_EVIDENCE = {
 
   // ========================================================================
   // THE DEEP SEA — LEVIATHAN (FILL IN LATER)
-  // Scene to edit: leviathan_gate in dialogue.js.
+  // Add matching unlock questions in research.js when these notes are ready.
   // ========================================================================
 
   leviathan_species: {
@@ -254,7 +253,7 @@ window.MYTHICAL_HUNT_EVIDENCE = {
 
   // ========================================================================
   // UNASSIGNED REGION — KITSUNE (FILL IN LATER)
-  // Scene to edit: kitsune_notes in dialogue.js, currently at the base desk.
+  // Add matching unlock questions in research.js when these notes are ready.
   // The GDD does not assign a world. Replace null only when you choose one.
   // ========================================================================
 

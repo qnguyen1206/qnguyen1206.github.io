@@ -8,6 +8,10 @@ body.atlas-game { background: #101812; color: #f1e6c9; overflow: hidden; }
 .map-viewport { position: absolute; inset: 0; overflow: auto; isolation: isolate; border: 0; border-radius: 0; background: #152c2c; scrollbar-width: none; overscroll-behavior: contain; }
 .map-viewport::-webkit-scrollbar { display: none; }
 .world-map { position: relative; width: max(100%, 1100px); height: max(100%, 715px); isolation: isolate; background-color: #16312f; background-image: linear-gradient(#dac48c08 1px, transparent 1px), linear-gradient(90deg, #dac48c08 1px, transparent 1px), radial-gradient(ellipse at 30% 40%, #43573c55, transparent 65%); background-size: 60px 60px, 60px 60px, 100% 100%; }
+.map-image { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+.map-image[hidden] { display: none; }
+.world-map[data-artwork='custom'] { background-image: none; }
+.world-map[data-artwork='custom'] .map-terrain { display: none; pointer-events: none; }
 .map-terrain { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .map-terrain .land { fill: #344438; stroke: #bda16b; stroke-width: 1.5; pointer-events: auto; cursor: pointer; }
 .map-terrain .sky-land { fill: #384748; }
@@ -23,6 +27,8 @@ body.atlas-game { background: #101812; color: #f1e6c9; overflow: hidden; }
 .map-region, .creature-pin { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; margin: 0; border: 1px solid transparent; border-radius: 5px; transform: translate(-50%, -50%); cursor: pointer; text-align: center; color: #f1e6c9; font: inherit; line-height: 1.2; }
 .map-region { width: 182px; min-height: 70px; padding: 8px; background: #14251de6; box-shadow: 0 3px 12px #07120b33; }
 .map-region-symbol { color: #dec287; font-size: 20px; }
+.map-region-symbol.has-image { width: 48px; height: 48px; flex: 0 0 auto; }
+.map-region-symbol img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .map-region strong { font: 600 18px/1.15 Georgia, serif; color: #eddaaa; }
 .creature-pin { width: 118px; min-height: 122px; padding: 6px 4px; background: transparent; }
 .creature-medallion { display: grid; place-items: center; width: 68px; height: 68px; overflow: hidden; flex: 0 0 auto; border: 2px solid #c4aa72; border-radius: 50%; outline: 4px solid #15261f; background: #253a2c; box-shadow: 0 4px 9px #07120b55; color: #e6d2a3; font: 25px/1 Georgia, serif; }

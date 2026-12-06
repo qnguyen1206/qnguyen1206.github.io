@@ -88,6 +88,50 @@
       marker.button.setAttribute('aria-label', `${spread.name} ${spread.kind === 'region' ? 'region' : 'creature'} — ${status}. Open journal.`);
     }
   }
+
+  function configureMapArtwork() {
+    const canvas = $('#world-map');
+    const viewport = $('#map-viewport');
+    const image = $('#map-image');
+    let imageRatio = null;
+
+    function restoreIllustratedMap() {
+      imageRatio = null;
+      image.hidden = true;
+      canvas.dataset.artwork = 'illustrated';
+      canvas.style.width = '';
+      canvas.style.height = '';
+    }
+    function resizeArtwork() {
+      if (imageRatio === null) return;
+      // Preserve the entire image's coordinate system. Overflow can be panned;
+      // never crop or stretch the art independently of its percentage markers.
+      const width = Math.max(1100, viewport.clientWidth, viewport.clientHeight * imageRatio);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${width / imageRatio}px`;
+    }
+
+    restoreIllustratedMap();
+    if (!hasText(map.image)) return;
+    image.alt = hasText(map.imageAlt) ? map.imageAlt : 'World map of the six Gates';
+    image.addEventListener('load', () => {
+      if (!(Number.isFinite(image.naturalWidth) && image.naturalWidth > 0
+        && Number.isFinite(image.naturalHeight) && image.naturalHeight > 0)) {
+        restoreIllustratedMap();
+        return;
+      }
+      imageRatio = image.naturalWidth / image.naturalHeight;
+      resizeArtwork();
+      canvas.dataset.artwork = 'custom';
+      image.hidden = false;
+    });
+    image.addEventListener('error', restoreIllustratedMap);
+    if (window.ResizeObserver) new window.ResizeObserver(resizeArtwork).observe(viewport);
+    else window.addEventListener('resize', resizeArtwork);
+    image.src = map.image.trim();
+  }
+
+  const mapCoordinate = value => Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50;
   function renderMap() {
     $('#map-regions').replaceChildren();
     $('#map-creatures').replaceChildren();
@@ -97,18 +141,24 @@
       if (!pin) continue;
       const button = element('button', isRegion ? 'map-region' : 'creature-pin');
       button.type = 'button';
-      button.style.left = `${pin.x}%`;
-      button.style.top = `${pin.y}%`;
+      button.style.left = `${mapCoordinate(pin.x)}%`;
+      button.style.top = `${mapCoordinate(pin.y)}%`;
       if (isRegion) button.dataset.region = spread.region;
       else button.dataset.species = spread.name;
-      const badge = element('span', isRegion ? 'map-region-symbol' : 'creature-medallion', isRegion ? pin.symbol : pin.mark);
+      const fallback = (isRegion ? pin.symbol : pin.mark) || spread.name.charAt(0);
+      const badge = element('span', isRegion ? 'map-region-symbol' : 'creature-medallion', fallback);
       badge.setAttribute('aria-hidden', 'true');
-      if (!isRegion && hasText(pin.image)) {
+      if (hasText(pin.image)) {
         const image = element('img');
         image.alt = '';
         image.decoding = 'async';
-        image.addEventListener('error', () => badge.replaceChildren(element('span', '', pin.mark)), { once: true });
-        image.src = pin.image;
+        image.draggable = false;
+        badge.classList.add('has-image');
+        image.addEventListener('error', () => {
+          badge.classList.remove('has-image');
+          badge.replaceChildren(element('span', '', fallback));
+        }, { once: true });
+        image.src = pin.image.trim();
         badge.replaceChildren(image);
       }
       const label = element('strong', '', spread.name);
@@ -322,6 +372,9 @@
   });
   $('#archive').addEventListener('close', () => { researchSession = null; backdropPress = false; });
   $('#world-map').addEventListener('click', event => {
+    // These outlines belong only to the built-in map. Region icons still open
+    // their pages when a custom map image replaces the original geography.
+    if ($('#world-map').dataset.artwork === 'custom') return;
     const region = event.target.closest('[data-region-shape]')?.dataset.regionShape;
     if (region && Object.hasOwn(map.regions, region)) openJournal(`region:${region}`);
   });
@@ -334,5 +387,6 @@
       turnJournal(event.key === 'ArrowRight' ? 1 : -1);
     }
   });
+  configureMapArtwork();
   renderMap();
 })();

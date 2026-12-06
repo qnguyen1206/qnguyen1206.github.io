@@ -1,90 +1,150 @@
-// REGION AND CREATURE ART
-// Active map: MYTHICAL_HUNT_MAP below. Region book pages: MYTHICAL_HUNT_REGION_ENTRIES.
-// The scene-specific artwork is retained for the archived dialogue, not the map.
-// Put image files in LMC4730/assets (or assets/regions), then set their paths below.
-// Paths are relative to LMC4730/index.html, not to this data file.
-// Leave image as an empty string to keep the game's current illustrated background.
-window.MYTHICAL_HUNT_REGIONS = {
-  base:   { name: "Warden Base / Gate Nexus", image: "" },
-  forest: {
-    name: "Tree of Life",
+// MAP AND BOOK CUSTOMIZATION
+// 1. World map image, map icon images, and icon positions
+// 2. Region display names
+// 3. Creature book images
+// 4. Region book information and images
+//
+// Put your files in LMC4730/assets or a folder inside it. All image paths below
+// are relative to LMC4730/index.html, so use "assets/my-image.jpg".
+// Map artwork, map icons, and book images are independent settings. Changing
+// one does not replace another. See assets/regions/README.md for examples.
 
-    // Sunlit forest: default for forest clearings and shelter observations.
-    image: "assets/forest.jpg",
-
-    // Keep the trail visible when this portrait photo fills a wide screen.
-    imagePositions: {
-      "assets/forest-2.jpg": "center bottom"
+// ============================================================================
+// 1. WORLD MAP IMAGE AND ICONS
+// ============================================================================
+// image: replace "" with your map's path, e.g. "assets/regions/world-map.jpg".
+// An empty or broken map image uses the built-in schematic map instead.
+// The image keeps its original proportions. It fills the screen by allowing
+// panning, not by stretching it or permanently cropping any part of the map.
+// On your custom map, click region icons to open their book pages; the built-in
+// schematic's clickable land shapes do not remain active underneath your image.
+//
+// ICON POSITIONS: x and y are numbers from 0 to 100 for the ENTIRE map image,
+// not the visible screen. x increases to the right; y increases downward.
+// x: 50, y: 50 places the marker's center (including its label) at map center.
+// Keep some margin from 0 and 100 so the icon and label do not get clipped.
+// Resizing the screen keeps each marker on the same point of the map image.
+//
+// Each marker has its own image. "" or a broken image uses symbol/mark instead.
+// Moving an icon does not change its assigned region in evidence.js.
+// Current coordinates illustrate a schematic, not canonical world geography.
+// MAP CONFIG START
+window.MYTHICAL_HUNT_MAP = {
+  "image": "assets/Map_Sketch_1.png",
+  "imageAlt": "World map of the six Gates",
+  "regions": {
+    "forest": {
+      "image": "",
+      "x": 30,
+      "y": 15,
+      "symbol": "♧"
     },
-
-    // Each scene keeps the same background through dialogue and on replay.
-    // A scene not listed here uses the default image above.
-    sceneImages: {
-      // The Tree of Life overview / search-zone map.
-      tree_regions: "assets/regions/tree_of_life.jpg",
-
-      // Forest paths and species identification.
-      forest: "assets/forest-2.jpg",
-      goblin_sighting: "assets/forest-2.jpg",
-
-      // Dense woodland: Goblin observation sites and future species entries.
-      goblin_group: "assets/forest-1.jpg",
-      goblin_cap: "assets/forest-1.jpg",
-      goblin_shapeshift: "assets/forest-1.jpg",
-      chupa_gate: "assets/forest-1.jpg",
-      troll_gate: "assets/forest-1.jpg",
-      golem_gate: "assets/forest-1.jpg",
-      erlking_gate: "assets/forest-1.jpg"
+    "dead": {
+      "image": "",
+      "x": 82,
+      "y": 17,
+      "symbol": "◇"
+    },
+    "sea": {
+      "image": "",
+      "x": 79,
+      "y": 64,
+      "symbol": "≈"
+    },
+    "sky": {
+      "image": "",
+      "x": 59,
+      "y": 11,
+      "symbol": "☁"
+    },
+    "fire": {
+      "image": "",
+      "x": 53,
+      "y": 66,
+      "symbol": "△"
+    },
+    "swamp": {
+      "image": "",
+      "x": 30,
+      "y": 75,
+      "symbol": "≋"
     }
   },
-  cave:   { name: "Root-Mine",                image: "" },
-  dead:   { name: "Realm of the Dead",        image: "" },
-  sea:    { name: "The Deep Sea",             image: "" },
-  sky:    { name: "Castle in the Sky",        image: "" },
-  fire:   { name: "The Land of Fire",         image: "" },
-  swamp:  { name: "Mummelseekonig Swamp",     image: "" }
+  "creatures": {
+    "Goblin": {
+      "image": "assets/goblin.jpg",
+      "x": 13,
+      "y": 32,
+      "mark": "G"
+    },
+    "Chupacabra": {
+      "image": "assets/chupa.jpg",
+      "x": 29,
+      "y": 32,
+      "mark": "C"
+    },
+    "Troll": {
+      "image": "",
+      "x": 45,
+      "y": 32,
+      "mark": "T"
+    },
+    "Golem": {
+      "image": "",
+      "x": 20,
+      "y": 50,
+      "mark": "G"
+    },
+    "Erlking": {
+      "image": "",
+      "x": 39,
+      "y": 50,
+      "mark": "E"
+    },
+    "Jiangshi": {
+      "image": "",
+      "x": 82,
+      "y": 35,
+      "mark": "J"
+    },
+    "Mermaid": {
+      "image": "",
+      "x": 72,
+      "y": 80,
+      "mark": "M"
+    },
+    "Leviathan": {
+      "image": "",
+      "x": 88,
+      "y": 80,
+      "mark": "L"
+    },
+    "Kitsune": {
+      "image": "",
+      "x": 10,
+      "y": 84,
+      "mark": "K"
+    }
+  }
+};
+// MAP CONFIG END
+
+// ============================================================================
+// 2. REGION DISPLAY NAMES
+// ============================================================================
+// Names only. Region icon images are in section 1; region book images are in 4.
+window.MYTHICAL_HUNT_REGIONS = {
+  forest: { name: "Tree of Life" },
+  dead:   { name: "Realm of the Dead" },
+  sea:    { name: "The Deep Sea" },
+  sky:    { name: "Castle in the Sky" },
+  fire:   { name: "The Land of Fire" },
+  swamp:  { name: "Mummelseekonig Swamp" },
 };
 
-// CREATURE ILLUSTRATIONS
-// Match the scene IDs in dialogue.js. These are portraits, not backgrounds.
-// Change `image` to replace the illustration; `alt` describes it accessibly.
-// Adding art does not unlock draft species evidence or change the story.
-window.MYTHICAL_HUNT_CREATURE_ART = {
-  goblin_sighting: {
-    image: "assets/goblin.jpg",
-    alt: "An individual Goblin in a forest",
-  },
-  goblin_group: {
-    image: "assets/goblin-1.jpg",
-    alt: "A gathering of Goblins in an underground hall",
-  },
-  goblin_cap: {
-    image: "assets/goblin.jpg",
-    alt: "Goblin species reference illustration",
-  },
-  goblin_shelter: {
-    image: "assets/goblin-1.jpg",
-    alt: "Goblins gathered in their underground home",
-  },
-  goblin_shapeshift: {
-    image: "assets/goblin.jpg",
-    alt: "Goblin species reference illustration",
-  },
-  goblin_mining: {
-    image: "assets/goblin-1.jpg",
-    alt: "An underground Goblin gathering",
-  },
-  goblin_queen: {
-    image: "assets/goblin-1.jpg",
-    alt: "Goblins gathered around an underground throne",
-  },
-  chupa_gate: {
-    image: "assets/chupa.jpg",
-    alt: "Chupacabra reference illustration with a row of spines along its back",
-  },
-};
-
-// FIELD JOURNAL — RIGHT-HAND IMAGE PAGES
+// ============================================================================
+// 3. CREATURE BOOK IMAGES — RIGHT-HAND IMAGE PAGES
+// ============================================================================
 // Each species has two pages: notes from evidence.js on the left, art here on
 // the right. Keys must exactly match the `species` names in evidence.js.
 // Add as many images as needed inside the creature's [ ... ] list:
@@ -127,66 +187,75 @@ window.MYTHICAL_HUNT_JOURNAL_ART = {
   Kitsune: [],
 };
 
-// WORLD MAP — label/icon positions are percentages of the illustrated map.
-// This is a schematic, not a claim about canonical distances or geography.
-// Creature home regions still come from evidence.js. Kitsune remains unassigned.
-window.MYTHICAL_HUNT_MAP = {
-  regions: {
-    forest: { x: 30, y: 15, symbol: "♧" },
-    dead:   { x: 82, y: 17, symbol: "◇" },
-    sea:    { x: 79, y: 64, symbol: "≈" },
-    sky:    { x: 59, y: 11, symbol: "☁" },
-    fire:   { x: 53, y: 66, symbol: "△" },
-    swamp:  { x: 30, y: 75, symbol: "≋" },
-  },
-  creatures: {
-    Goblin:     { x: 13, y: 32, mark: "G", image: "assets/goblin.jpg" },
-    Chupacabra: { x: 29, y: 32, mark: "C", image: "assets/chupa.jpg" },
-    Troll:      { x: 45, y: 32, mark: "T", image: "" },
-    Golem:      { x: 20, y: 50, mark: "G", image: "" },
-    Erlking:    { x: 39, y: 50, mark: "E", image: "" },
-    Jiangshi:   { x: 82, y: 35, mark: "J", image: "" },
-    Mermaid:    { x: 72, y: 80, mark: "M", image: "" },
-    Leviathan:  { x: 88, y: 80, mark: "L", image: "" },
-    Kitsune:    { x: 10, y: 84, mark: "K", image: "" },
-  },
-};
-
-// REGION BOOK PAGES — one information page + one image page for each Gate.
+// ============================================================================
+// 4. REGION BOOK INFORMATION AND IMAGES
+// ============================================================================
+// Each Gate has one information page + one image page.
+// Edit images: [ ... ] here to change a region's book pictures. Add multiple
+// { image: "assets/your-image.jpg", alt: "Description", caption: "Caption" }
+// objects separated by commas. These pictures do not change the map or icons.
 // Ready notes describe only existing GDD assignments, not invented environments.
 // To finish a draft: write description, add a question in research.js with this
 // same entry ID (e.g. region_sky), then set status to "ready".
 window.MYTHICAL_HUNT_REGION_ENTRIES = {
   region_forest: {
-    region: "forest", kind: "region", title: "Species of the Tree of Life",
+    region: "forest",
+    kind: "region",
+    title: "Species of the Tree of Life",
     description: "The Tree of Life is the assigned region for Goblin, Chupacabra, Troll, Golem, and Erlking. The Root-Mine is a subarea of this region. Goblin notes are available for research; the other species’ details are still being prepared.",
     status: "ready",
     images: [
-      { image: "assets/regions/tree_of_life.jpg", alt: "Tree of Life regional map", caption: "Tree of Life — regional reference" },
-      { image: "assets/forest.jpg", alt: "Sunlight among tall forest trees", caption: "Forest — environment reference" },
+      {
+        image: "assets/regions/tree_of_life.jpg",
+        alt: "Tree of Life regional map",
+        caption: "Tree of Life — regional reference",
+      },
+      {
+        image: "assets/forest.jpg",
+        alt: "Sunlight among tall forest trees",
+        caption: "Forest — environment reference",
+      },
     ],
   },
   region_dead: {
-    region: "dead", kind: "region", title: "Research destination: Jiangshi",
+    region: "dead",
+    kind: "region",
+    title: "Research destination: Jiangshi",
     description: "Jiangshi is assigned to the Realm of the Dead. Its identifying features, habits, and the region’s detailed environment have not been authored yet; these pages remain open for future research.",
-    status: "ready", images: [],
+    status: "ready",
+    images: [],
   },
   region_sea: {
-    region: "sea", kind: "region", title: "Species of the Deep Sea",
+    region: "sea",
+    kind: "region",
+    title: "Species of the Deep Sea",
     description: "Mermaid and Leviathan are assigned to the Deep Sea. Their identifying features and habits have not been authored yet. These assignments identify where to research them without inventing details about their behavior.",
-    status: "ready", images: [],
+    status: "ready",
+    images: [],
   },
   region_sky: {
-    region: "sky", kind: "region", title: "Castle in the Sky · Region notes",
-    description: "", status: "draft", images: [], // TODO: Add region information and images.
+    region: "sky",
+    kind: "region",
+    title: "Castle in the Sky · Region notes",
+    description: "", // TODO: Add region information.
+    status: "draft",
+    images: [], // Add book pictures here.
   },
   region_fire: {
-    region: "fire", kind: "region", title: "The Land of Fire · Region notes",
-    description: "", status: "draft", images: [], // TODO: Add region information and images.
+    region: "fire",
+    kind: "region",
+    title: "The Land of Fire · Region notes",
+    description: "", // TODO: Add region information.
+    status: "draft",
+    images: [], // Add book pictures here.
   },
   region_swamp: {
-    region: "swamp", kind: "region", title: "Mummelseekonig Swamp · Region notes",
-    description: "", status: "draft", images: [], // TODO: Add region information and images.
+    region: "swamp",
+    kind: "region",
+    title: "Mummelseekonig Swamp · Region notes",
+    description: "", // TODO: Add region information.
+    status: "draft",
+    images: [], // Add book pictures here.
   },
 };
 

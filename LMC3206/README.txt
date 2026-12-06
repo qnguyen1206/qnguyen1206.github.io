@@ -20,7 +20,16 @@ The production entry is dist/LMC3206/index.html. Deploy the entire dist
 directory, including its shared assets directory. The Vite build copies
 the story, research, and glossary JSON files to dist/LMC3206/data without embedding their prose
 in JavaScript. The standalone source folder can also be served directly.
-No deployment or Git push is performed by this implementation.
+GitHub Pages deployment is defined in .github/workflows/deploy.yml. Pushing
+to main runs the story tests, builds the entire site, checks the LMC3206
+output, and publishes dist. The workflow can also be run from Actions.
+Repository Settings > Pages > Source must be GitHub Actions.
+The story URL is https://qnguyen1206.github.io/LMC3206/ (uppercase LMC).
+Adding a Vite entry alone does not update the hosted site; the deployment
+must finish successfully. Do not upload the source directory as the build.
+
+To check the deployment output locally after building:
+  node scripts/check-pages-build.mjs
 
 EDIT THE STORY HERE
   data/home.json       Episode 1: Home
