@@ -22,11 +22,11 @@ async function requireFile(relative) {
 }
 
 // Publishing the whole build keeps the portfolio and other projects available.
-for (const entry of ['index.html', 'library.html', 'pokemon-tcg-tracker/index.html', 'LMC4730/index.html']) {
+for (const entry of ['index.html', 'library.html', 'pokemon-tcg-tracker/index.html', 'LMC4730/index.html', 'LMC4730/map-editor.html']) {
   await requireFile(entry);
 }
 const page = await readFile(await requireFile('LMC3206/index.html'), 'utf8');
-assert.match(page, /Between Two Languages/);
+assert.match(page, /id="begin-button"/);
 assert.match(page, /<script\b[^>]*type="module"[^>]*src=/);
 const pageURL = new URL('https://pages.invalid/LMC3206/');
 let assets = 0;

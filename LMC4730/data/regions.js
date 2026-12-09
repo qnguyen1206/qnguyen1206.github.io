@@ -21,11 +21,14 @@
 //
 // ICON POSITIONS: x and y are numbers from 0 to 100 for the ENTIRE map image,
 // not the visible screen. x increases to the right; y increases downward.
-// x: 50, y: 50 places the marker's center (including its label) at map center.
-// Keep some margin from 0 and 100 so the icon and label do not get clipped.
+// x: 50, y: 50 places the icon's center at map center.
+// Keep some margin from 0 and 100 so the icon does not get clipped.
 // Resizing the screen keeps each marker on the same point of the map image.
 //
 // Each marker has its own image. "" or a broken image uses symbol/mark instead.
+// Icons scale automatically to 48px. Creature images fill a circular center crop.
+// Full-size files (including 1024x1024 PNGs) do not need manual resizing.
+// Icon names appear in the book's map legend rather than on the map.
 // Moving an icon does not change its assigned region in evidence.js.
 // Current coordinates illustrate a schematic, not canonical world geography.
 // MAP CONFIG START
@@ -34,95 +37,95 @@ window.MYTHICAL_HUNT_MAP = {
   "imageAlt": "World map of the six Gates",
   "regions": {
     "forest": {
-      "image": "",
-      "x": 30,
-      "y": 15,
+      "image": "assets/Tree_Of_Life_Icon.png",
+      "x": 30.88,
+      "y": 6.82,
       "symbol": "♧"
     },
     "dead": {
-      "image": "",
-      "x": 82,
-      "y": 17,
+      "image": "assets/Land_Of_The_Dead_Icon.png",
+      "x": 94.1,
+      "y": 5.32,
       "symbol": "◇"
     },
     "sea": {
-      "image": "",
-      "x": 79,
-      "y": 64,
+      "image": "assets/The_Deep_Sea_Icon.png",
+      "x": 63.72,
+      "y": 46.77,
       "symbol": "≈"
     },
     "sky": {
-      "image": "",
-      "x": 59,
-      "y": 11,
+      "image": "assets/Castle_In_The_Sky_Icon.png",
+      "x": 51.7,
+      "y": 79.9,
       "symbol": "☁"
     },
     "fire": {
-      "image": "",
-      "x": 53,
-      "y": 66,
+      "image": "assets/Land_Of_Fire_Icon.png",
+      "x": 91.07,
+      "y": 66.68,
       "symbol": "△"
     },
     "swamp": {
-      "image": "",
-      "x": 30,
-      "y": 75,
+      "image": "assets/The_Swamp_Icon.png",
+      "x": 8.9,
+      "y": 58.55,
       "symbol": "≋"
     }
   },
   "creatures": {
     "Goblin": {
       "image": "assets/goblin.jpg",
-      "x": 13,
-      "y": 32,
+      "x": 19.02,
+      "y": 18.96,
       "mark": "G"
     },
     "Chupacabra": {
       "image": "assets/chupa.jpg",
-      "x": 29,
-      "y": 32,
+      "x": 30.42,
+      "y": 19.74,
       "mark": "C"
     },
     "Troll": {
       "image": "",
-      "x": 45,
-      "y": 32,
+      "x": 38.04,
+      "y": 15.75,
       "mark": "T"
     },
     "Golem": {
       "image": "",
-      "x": 20,
-      "y": 50,
+      "x": 19.39,
+      "y": 30.82,
       "mark": "G"
     },
     "Erlking": {
       "image": "",
-      "x": 39,
-      "y": 50,
+      "x": 33.11,
+      "y": 28.79,
       "mark": "E"
     },
     "Jiangshi": {
       "image": "",
-      "x": 82,
-      "y": 35,
+      "x": 96.47,
+      "y": 13.4,
       "mark": "J"
     },
     "Mermaid": {
       "image": "",
-      "x": 72,
-      "y": 80,
+      "x": 60.64,
+      "y": 57.81,
       "mark": "M"
     },
     "Leviathan": {
       "image": "",
-      "x": 88,
-      "y": 80,
+      "x": 66.63,
+      "y": 54.5,
       "mark": "L"
     },
     "Kitsune": {
       "image": "",
-      "x": 10,
-      "y": 84,
+      "x": 25.55,
+      "y": 37.97,
       "mark": "K"
     }
   }

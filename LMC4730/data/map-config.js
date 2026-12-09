@@ -46,8 +46,23 @@
     const anchor = '<script src="data/regions.js"></script>';
     if (html.split(anchor).length !== 2 || !html.includes('<head>')) throw new Error('The map preview template is unavailable.');
     const safeBase = baseUrl.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-    const editorStyle = '<style>.map-region,.creature-pin{touch-action:none;cursor:grab}.editor-selected{outline:3px solid #fff1a0!important;outline-offset:3px!important}.editor-dragging{cursor:grabbing!important}#archive{display:none!important}</style>';
-    return html.replace('<head>', `<head><base href="${safeBase}">${editorStyle}`)
+    const editorStyle = '<style>.map-region,.creature-pin{touch-action:none;cursor:grab}.editor-selected{outline:3px solid #fff1a0!important;outline-offset:3px!important}.editor-dragging{cursor:grabbing!important}#archive{display:none!important}.map-editor-link{display:none!important}.map-legend-link{display:none!important}</style>';
+    // The editor must work even when external font servers cannot be reached.
+    // A pending stylesheet blocks the classic atlas scripts, leaving a blank map.
+    const localHtml = html.replace(/<link\b[^>]*href=["']https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"']*["'][^>]*>/gi, '');
+    const readiness = `<script>
+      window.addEventListener('DOMContentLoaded', function () {
+        parent.postMessage({ type: 'lmc4730:preview-ready' }, '*');
+      }, { once: true });
+      window.addEventListener('error', function (event) {
+        var script = event.target && event.target.tagName === 'SCRIPT';
+        if (script || event.message) parent.postMessage({
+          type: 'lmc4730:preview-error',
+          message: script ? 'Could not load ' + event.target.src : event.message
+        }, '*');
+      }, true);
+    <\/script>`;
+    return localHtml.replace('<head>', `<head><base href="${safeBase}">${editorStyle}${readiness}`)
       .replace(anchor, `${anchor}<script>window.MYTHICAL_HUNT_MAP = ${serializeMap(map)};<\/script>`);
   }
 

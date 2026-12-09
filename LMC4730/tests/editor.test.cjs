@@ -136,13 +136,34 @@ test('the preview overrides map data after regions.js and before the unchanged g
   const override = '<script>window.MYTHICAL_HUNT_MAP = ';
   assert.ok(preview.indexOf('<script src="data/regions.js"></script>') < preview.indexOf(override));
   assert.ok(preview.indexOf(override) < preview.indexOf('<script src="atlas.js"></script>'));
-  assert.equal([...preview.matchAll(/<script\b/g)].length, [...gameHtml.matchAll(/<script\b/g)].length + 1);
+  assert.equal([...preview.matchAll(/<script\b/g)].length, [...gameHtml.matchAll(/<script\b/g)].length + 2);
   const assignment = preview.match(/<script>(window\.MYTHICAL_HUNT_MAP = [\s\S]*?;)<\/script>/)[1];
   const sandbox = vm.createContext({ window: {} }); vm.runInContext(assignment, sandbox);
   assert.deepEqual(plain(sandbox.window.MYTHICAL_HUNT_MAP), map);
   assert.match(preview, /<base href="http:\/\/localhost:4178\/LMC4730\/">/);
   assert.match(preview, /\.map-region,\.creature-pin\{touch-action:none/);
   assert.match(preview, /#archive\{display:none!important\}/);
+});
+
+test('preview starts without external fonts and reports DOM readiness before image load', () => {
+  const preview = helpers.previewDocument(gameHtml, mapCopy(), 'http://localhost:4178/LMC4730/');
+  assert.doesNotMatch(preview, /<link\b[^>]*fonts\.(googleapis|gstatic)\.com/);
+  assert.match(gameHtml, /fonts\.googleapis\.com/, 'The game retains its typography');
+  const bootstrap = preview.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const listeners = new Map(), messages = [];
+  vm.runInNewContext(bootstrap, {
+    window: { addEventListener: (event, handler) => listeners.set(event, handler) },
+    parent: { postMessage: message => messages.push(plain(message)) },
+  });
+  assert.ok(!listeners.has('load'), 'Readiness must not wait for images or fonts');
+  listeners.get('DOMContentLoaded')();
+  assert.deepEqual(messages.pop(), { type: 'lmc4730:preview-ready' });
+  listeners.get('error')({ target: { tagName: 'SCRIPT', src: 'http://localhost:4178/LMC4730/atlas.js' } });
+  assert.match(messages.pop().message, /Could not load .*atlas\.js/);
+  listeners.get('error')({ message: 'Renderer failed' });
+  assert.deepEqual(messages.pop(), { type: 'lmc4730:preview-error', message: 'Renderer failed' });
+  listeners.get('error')({ target: { tagName: 'IMG' } });
+  assert.equal(messages.length, 0, 'Missing artwork uses the existing image fallback');
 });
 
 test('preview base URLs are attribute-escaped and missing or ambiguous templates fail safely', () => {
@@ -167,7 +188,10 @@ test('the separate editor provides labelled keyboard alternatives and an explici
   assert.match(editorHtml, /id="editor-export"[^>]*>Download regions\.js</);
   assert.match(editorHtml, /id="editor-save"[^>]*>Save now</);
   assert.match(editorHtml, /id="editor-save-status"[^>]*role="status"/);
-  assert.doesNotMatch(gameHtml, /map-editor|editor-workspace|editor-target/);
+  assert.doesNotMatch(gameHtml, /<a\b[^>]*href="map-editor\.html"/,
+    'The map editor link belongs to the final book page, not the surrounding map interface.');
+  assert.match(editorHtml, /<a href="\.\/">Back to map<\/a>/);
+  assert.doesNotMatch(gameHtml, /editor-workspace|editor-target/);
 });
 
 test('the editor entry point, runtime, and shared data helper are included in the site build', () => {

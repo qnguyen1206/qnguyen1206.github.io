@@ -1,22 +1,38 @@
 # Map, journal, and research content
 
 The game is one fullscreen world map. Clicking a region or creature opens its
-two-page journal spread: information on the left and images on the right.
+journal entry: information on the left and images on the right.
+Map icons have no nameplates. Creature icons have circular borders; region
+icons have no frames. **Map legend** opens the
+book's first section, with region icons and names on the left and creatures on
+the right. Each legend entry opens its journal entry. The **Regions** and
+**Creatures** bookmarks along the top jump to their respective indexes from
+anywhere in the book. The legend uses the current map icon data.
+Creatures with no ready research notes show a small lock on the map and in the
+legend. It disappears when at least one note has its description, valid research
+question, and `ready` status. Their journal pages and editor markers still open.
 A research question unlocks one information note at a time. Wrong answers keep
 the note locked and give a hint; retries are unlimited. Draft notes never count
 toward completion. Correct answers and existing journal discoveries are saved.
 
 The journal appears as just an open book. Turn pages using its bottom corners
 or the keyboard arrow keys. Close with the small mark in its upper corner,
-Escape, or a click outside the book. On phones, turn from the information page
-to the image page before continuing to the next entry; swipe the map to reach
-other markers. Long notes scroll inside their page.
+Escape, or a click outside the book. Long notes and image collections continue
+onto additional pages; turn through those pages before moving to the next
+entry. Page contents do not scroll. On phones, each turn displays one page;
+swipe the map to reach other markers. Page turns animate unless the device's
+reduced-motion setting is enabled.
 
 ## Drag-and-drop map editor
 
-Run `npm run dev` from the repository root, then open
-`/LMC4730/map-editor.html` on that local server (use `localhost` or `127.0.0.1`).
-This is a separate authoring page, not a toolbar in the player's game.
+Open the book and select its **Map tools** bookmark, then click **Edit map**
+on the final page. The editor opens as a normal page on the same website,
+including GitHub Pages. Use **Back to map** to return. No separate editor
+server or special port is needed.
+
+On GitHub Pages, use **Download regions.js** when finished and replace the
+project's `LMC4730/data/regions.js` with the download before publishing.
+When using the local development server, edits save to that file automatically.
 
 1. Put the map and icon files inside `LMC4730/assets` first.
 2. Enter the map image path, such as `assets/regions/my-map.jpg`, and a short
@@ -76,6 +92,10 @@ These are independent: replacing the map image does not replace icons or book
 images, and replacing an icon does not replace its creature's book pictures.
 Use the existing entries; do not paste a second copy of a whole data object.
 
+Map icons display at 48 × 48 px, including in the editor preview. Region images
+fit within that space; creature images fill a circle with a centered crop.
+You can supply 1024 × 1024 images directly; the original files stay intact.
+
 ### 1. Replace the world map
 
 Put your map file at `LMC4730/assets/regions/my-map.jpg`. At the top of
@@ -125,7 +145,7 @@ broken icon image displays the fallback `mark` (creature) or `symbol` (region).
 
 - `x` and `y` are percentages from `0` to `100` of the entire map, not the
   visible portion of the screen. Larger `x` moves right; larger `y` moves down.
-- `x: 50, y: 50` places the marker's center, including its label, at map center.
+- `x: 50, y: 50` places the icon's center at map center.
 - Keep some margin from the edges; a centered marker at `0` or `100` can clip.
 - For a specific image pixel: `x = pixelX / imageWidth * 100` and
   `y = pixelY / imageHeight * 100`. Measure from the image's top-left corner.

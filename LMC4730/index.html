@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="data/atlas.css">
 </head>
 <body class="atlas-game">
+  <button id="map-legend" class="map-legend-link" type="button" aria-controls="archive" aria-haspopup="dialog">Map legend</button>
   <main id="game">
     <section id="atlas" class="screen active" aria-label="Research atlas">
       <span id="map-progress" class="sr-only" role="status"></span>
@@ -53,7 +54,7 @@
     <div id="journal-book" class="journal-book" data-mobile-page="information">
       <section id="journal-info-page" class="journal-page journal-page--information" aria-labelledby="journal-species-name">
         <div class="journal-page-heading">
-          <p class="journal-eyebrow">FIELD OBSERVATIONS</p>
+          <p id="journal-info-eyebrow" class="journal-eyebrow">FIELD OBSERVATIONS</p>
           <h3 id="journal-species-name"></h3>
           <p id="journal-region" class="journal-location"></p>
           <p id="save-notice" hidden role="status">Saving is unavailable in this browser. Your notes will last only for this visit.</p>
@@ -63,9 +64,9 @@
       </section>
       <section id="journal-image-page" class="journal-page journal-page--images" aria-label="Region or creature images">
         <div class="journal-page-heading">
-          <p class="journal-eyebrow">ILLUSTRATION PLATES</p>
-          <h3>Visual references</h3>
-          <p class="journal-image-subtitle">Reference art · not a recorded observation</p>
+          <p id="journal-image-eyebrow" class="journal-eyebrow">ILLUSTRATION PLATES</p>
+          <h3 id="journal-image-title">Visual references</h3>
+          <p id="journal-image-subtitle" class="journal-image-subtitle">Reference art · not a recorded observation</p>
           <p id="journal-image-credits" hidden></p>
         </div>
         <div id="journal-images" class="journal-gallery" tabindex="0" role="region" aria-label="Reference image collection"></div>
@@ -73,6 +74,11 @@
       </section>
       <button id="journal-prev" class="journal-page-turn" aria-label="Previous page" aria-controls="journal-book" title="Previous page"><span aria-hidden="true">‹</span></button>
       <button id="journal-next" class="journal-page-turn" aria-label="Next page" aria-controls="journal-book" title="Next page"><span aria-hidden="true">›</span></button>
+      <nav class="journal-bookmarks" aria-label="Book sections">
+        <button id="journal-regions" type="button" aria-controls="journal-book">Regions</button>
+        <button id="journal-creatures" type="button" aria-controls="journal-book">Creatures</button>
+        <button id="journal-tools" type="button" aria-controls="journal-book">Map tools</button>
+      </nav>
       <button id="journal-close" class="journal-close" data-close="archive" aria-label="Close field journal" title="Close book"><span aria-hidden="true">×</span></button>
     </div>
   </dialog>

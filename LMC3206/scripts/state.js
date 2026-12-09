@@ -1,3 +1,4 @@
+// Keep the original storage keys so renaming the story preserves existing saves.
 export const SAVE_KEY = 'between-two-languages.save.v1';
 export const SETTINGS_KEY = 'between-two-languages.translations.v1';
 export const newState = story => ({ version: 1, trail: [story.start] });

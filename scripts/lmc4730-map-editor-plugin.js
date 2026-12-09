@@ -2,12 +2,14 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import vm from 'node:vm';
 
 const ENDPOINT = '/__lmc4730/map-config';
 const START = '// MAP CONFIG START';
 const END = '// MAP CONFIG END';
 const MAX_BODY_BYTES = 64 * 1024;
+const RETRYABLE_RENAME_ERRORS = new Set(['EPERM', 'EACCES', 'EBUSY']);
 
 class SaveError extends Error {
   constructor(status, message) {
@@ -134,6 +136,32 @@ async function resolveSource(root) {
   return source;
 }
 
+async function replaceFile(temporary, target, validate) {
+  // Windows file scanners can briefly prevent replacement even when writing is
+  // allowed. Keep the replacement atomic, and check for external edits again
+  // after every wait rather than overwriting a file that changed meanwhile.
+  for (let attempt = 0; ; attempt++) {
+    await validate();
+    try {
+      await fs.rename(temporary, target);
+      return;
+    } catch (error) {
+      if (!RETRYABLE_RENAME_ERRORS.has(error.code) || attempt >= 5) throw error;
+      await delay((attempt + 1) * 40);
+    }
+  }
+}
+
+function fileErrorMessage(error) {
+  if (RETRYABLE_RENAME_ERRORS.has(error.code)) {
+    return `The local map file is busy or access was denied (${error.code}). Close programs holding regions.js and retry.`;
+  }
+  if (error.code === 'ENOSPC') return 'The local map file could not be saved because the disk is full (ENOSPC).';
+  if (error.code === 'EROFS') return 'The local map folder is read-only (EROFS).';
+  if (error.code === 'ENOENT') return 'A required local map file is missing (ENOENT). Check regions.js and try again.';
+  return 'The local map file could not be saved. Check the development server terminal for details.';
+}
+
 async function parseBody(req) {
   if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
     throw new SaveError(415, 'Send map changes as application/json.');
@@ -158,7 +186,7 @@ async function parseBody(req) {
 }
 
 // Exported separately to exercise the actual middleware with isolated fixtures.
-export function createMapConfigMiddleware({ root }) {
+export function createMapConfigMiddleware({ root, logger = console }) {
   let writeQueue = Promise.resolve();
 
   async function save(payload) {
@@ -183,15 +211,14 @@ export function createMapConfigMiddleware({ root }) {
       await fs.writeFile(backupTemporary, previous, { flag: 'wx' });
       // Changes outside the map block are preserved too. If any source bytes
       // changed during this operation, do not replace the user's latest file.
-      if (await resolveSource(root) !== target || !(await fs.readFile(target)).equals(previous)) {
-        throw new SaveError(409, 'regions.js changed while saving. Reload the saved map and try again.');
-      }
-      await assertRegularFile(backup, true);
-      await fs.rename(backupTemporary, backup);
-      if (await resolveSource(root) !== target || !(await fs.readFile(target)).equals(previous)) {
-        throw new SaveError(409, 'regions.js changed while saving. Reload the saved map and try again.');
-      }
-      await fs.rename(temporary, target);
+      const validate = async () => {
+        await assertRegularFile(backup, true);
+        if (await resolveSource(root) !== target || !(await fs.readFile(target)).equals(previous)) {
+          throw new SaveError(409, 'regions.js changed while saving. Reload the saved map and try again.');
+        }
+      };
+      await replaceFile(backupTemporary, backup, validate);
+      await replaceFile(temporary, target, validate);
       return { map, revision: nextRevision };
     } finally {
       await Promise.all([temporary, backupTemporary].map(file => fs.unlink(file).catch(error => {
@@ -223,8 +250,9 @@ export function createMapConfigMiddleware({ root }) {
       res.statusCode = 200;
       res.end(JSON.stringify(result));
     } catch (error) {
+      if (!(error instanceof SaveError)) logger.error('[lmc4730-map-editor] Local map file operation failed:', error);
       res.statusCode = error instanceof SaveError ? error.status : 500;
-      res.end(JSON.stringify({ error: error instanceof SaveError ? error.message : 'The local map file could not be saved. Check that regions.js is writable.' }));
+      res.end(JSON.stringify({ error: error instanceof SaveError ? error.message : fileErrorMessage(error) }));
     }
   };
 }

@@ -11,6 +11,8 @@
   let template = '';
   let dirty = false;
   let previewReady = false;
+  let attachedDocument = null;
+  let previewTimer = null;
   let drag = null;
   let dragFrame = 0;
   let autosave = null;
@@ -34,12 +36,12 @@
     $('editor-export').disabled = checking;
     $('editor-save').hidden = checking || state.mode === 'unavailable';
     $('editor-save').disabled = state.phase === 'saving' || state.mode === 'conflict';
-    $('editor-save-status').textContent = state.message;
+    $('editor-save-status').textContent = state.mode === 'unavailable' ? 'Ready to edit and download.' : state.message;
     $('editor-save-status').classList.toggle('is-error', ['error', 'conflict'].includes(state.mode));
-    $('editor-save-help').textContent = checking ? 'Checking whether this site can save local files…'
+    $('editor-save-help').textContent = checking ? 'Checking save options…'
       : state.mode === 'unavailable'
-        ? 'Direct saving is available with npm run dev on this computer. On this hosted/static version, download regions.js and replace LMC4730/data/regions.js yourself.'
-        : 'Changes save automatically to LMC4730/data/regions.js after dropping an icon or finishing a field. The previous file is backed up as regions.js.bak. Book content is preserved.';
+        ? 'Download regions.js when finished. Replace LMC4730/data/regions.js in your project with that file to publish your changes.'
+        : 'Changes save automatically to your project.';
     markDirty();
   }
   function pinFor(id = selected) {
@@ -153,6 +155,13 @@
     const doc = frame.contentDocument;
     const map = doc?.getElementById('world-map');
     if (!map) return;
+    if (doc === attachedDocument) return;
+    if (!doc.querySelector('.map-region, .creature-pin')) {
+      status('The preview could not start. Check that atlas.js and the data files are available, then apply image changes to retry.', true);
+      return;
+    }
+    attachedDocument = doc;
+    clearTimeout(previewTimer);
     previewReady = true;
     frame.dataset.ready = 'true';
     const viewport = doc.getElementById('map-viewport');
@@ -212,19 +221,33 @@
       node.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     }, true);
     select(selected);
-    const failed = markers().filter(node => pinFor(markerId(node)).image && !node.querySelector('img')).length;
-    if (draft.image && map.dataset.artwork !== 'custom') status('Map image could not load. Showing the built-in map. Check the path before exporting.', true);
-    else if (failed) status(`${failed} icon image(s) could not load. Their fallback symbols are shown. Check the paths before exporting.`, true);
-    else status('Preview ready. Drag an icon, select one from the list, or use X/Y coordinates.');
+    function artworkStatus() {
+      if (frame.contentDocument !== doc) return;
+      const image = doc.getElementById('map-image');
+      const failed = markers().filter(node => pinFor(markerId(node)).image && !node.querySelector('img')).length;
+      if (draft.image && image.complete && map.dataset.artwork !== 'custom') status('Map image could not load. Showing the built-in map. Check the path before exporting.', true);
+      else if (failed) status(`${failed} icon image(s) could not load. Their fallback symbols are shown. Check the paths before exporting.`, true);
+      else status('Preview ready. Drag an icon, select one from the list, or use X/Y coordinates.');
+    }
+    for (const image of doc.querySelectorAll('#map-image, .map-region img, .creature-pin img')) {
+      image.addEventListener('load', artworkStatus, { once: true });
+      image.addEventListener('error', artworkStatus, { once: true });
+    }
+    artworkStatus();
   }
   function rebuildPreview() {
     cancelDrag();
     if (!template) return;
     previewReady = false;
+    attachedDocument = null;
+    clearTimeout(previewTimer);
     frame.dataset.ready = 'false';
     status('Loading map preview…');
     // No asynchronous fetch here: each srcdoc assignment supersedes the last.
     frame.srcdoc = helper.previewDocument(template, draft, baseUrl);
+    previewTimer = setTimeout(() => {
+      if (!previewReady) status('The preview is taking too long to load. Check the map files or connection, then apply image changes to retry.', true);
+    }, 15000);
   }
 
   for (const [group, title] of [['regions', 'Regions'], ['creatures', 'Creatures']]) {
@@ -242,6 +265,14 @@
   $('editor-map-alt').value = draft.imageAlt;
   updateFields();
   frame.addEventListener('load', attachPreview);
+  window.addEventListener('message', event => {
+    if (event.source !== frame.contentWindow || event.origin !== location.origin) return;
+    if (event.data?.type === 'lmc4730:preview-ready') attachPreview();
+    else if (event.data?.type === 'lmc4730:preview-error' && typeof event.data.message === 'string') {
+      clearTimeout(previewTimer);
+      status(`Preview error: ${event.data.message}`, true);
+    }
+  });
   $('editor-target').addEventListener('change', event => {
     select(event.target.value, true);
     autosave?.schedule();

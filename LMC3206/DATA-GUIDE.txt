@@ -11,16 +11,17 @@ The files are played in that order. Each file contains an episode object:
   title     Main episode heading.
   subtitle  Place and time shown on the illustration.
   theme     home, school, or identity; selects an illustration.
-  focus     Short sentence shown over the scene illustration.
+  focus     Authoring note about the chapter's theme; not displayed during play.
   scenes    Ordered list of scenes. You may add or remove scenes.
 
 OPENING INTRODUCTION
 --------------------
 home.json also has an introduction object, shown when a player begins a
-new story, before any dialogue. Edit title, text, closing, and characters
+new story, before any dialogue. Edit title, text, and characters
 (each character has name and description). It does not add a decision.
 Continue/resume keeps the saved place and does not repeat the introduction.
-Closing the introduction leaves the current save intact; Begin episode 1
+The closing field is retained as an authoring note, not displayed as instructions.
+Closing the introduction leaves the current save intact; Begin
 starts the new story. No changes to the rendering code are needed for edits.
 
 BIBLIOGRAPHY AND SCENE CONNECTIONS
@@ -64,7 +65,8 @@ Each choice contains:
 
   id          Unique within that scene. Keep stable when editing wording.
   label       The response the player selects.
-  detail      Short explanation / English translation below the response.
+  detail      Authoring note about the response; not displayed during play.
+  translation Optional English translation displayed below a Vietnamese response.
   reflection  Journal entry describing the specific tradeoff or outcome.
   reaction    One or more dialogue lines shown only for this choice.
 

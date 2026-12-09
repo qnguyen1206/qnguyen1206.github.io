@@ -27,7 +27,8 @@ async function fixture(t, options = {}) {
   const target = path.join(directory, 'regions.js');
   await fs.writeFile(target, source);
   const { createMapConfigMiddleware } = await pluginModule;
-  const middleware = createMapConfigMiddleware({ root });
+  const loggedErrors = [];
+  const middleware = createMapConfigMiddleware({ root, logger: { error(...args) { loggedErrors.push(args); } } });
 
   function request(method = 'GET', payload, options = {}) {
     return new Promise((resolve, reject) => {
@@ -49,7 +50,7 @@ async function fixture(t, options = {}) {
       Promise.resolve(middleware(req, res, () => resolve({ next: true }))).catch(reject);
     });
   }
-  return { temporary, root, target, map, source, prefix, suffix, request };
+  return { temporary, root, target, map, source, prefix, suffix, request, loggedErrors };
 }
 
 test('local GET returns map and revision without writing, and skips unrelated routes', async t => {
@@ -162,6 +163,150 @@ test('a new successful save keeps the immediately previous version as its backup
   second.map.image = 'assets/two.jpg';
   assert.equal((await f.request('POST', second)).status, 200);
   assert.deepEqual(await fs.readFile(`${f.target}.bak`), firstBytes);
+});
+
+test('retries temporary source replacement locks and preserves the previous version', async t => {
+  const f = await fixture(t);
+  const state = (await f.request()).body;
+  state.map.regions.forest.x = 47;
+  const originalRename = fs.rename;
+  const failures = ['EPERM', 'EACCES', 'EBUSY'];
+  let attempts = 0;
+  fs.rename = async function (from, to) {
+    if (to === f.target && attempts++ < failures.length) {
+      throw Object.assign(new Error('Temporary replacement lock'), { code: failures[attempts - 1] });
+    }
+    return originalRename.call(this, from, to);
+  };
+  let response;
+  try { response = await f.request('POST', state); }
+  finally { fs.rename = originalRename; }
+  assert.equal(response.status, 200);
+  assert.equal(attempts, 4);
+  assert.equal((await f.request()).body.map.regions.forest.x, 47);
+  assert.deepEqual(await fs.readFile(`${f.target}.bak`), f.source);
+  assert.deepEqual((await fs.readdir(path.dirname(f.target))).sort(), ['regions.js', 'regions.js.bak']);
+  assert.deepEqual(f.loggedErrors, []);
+});
+
+test('retries a locked backup before atomically replacing the source', async t => {
+  const f = await fixture(t);
+  const first = (await f.request()).body;
+  first.map.image = 'assets/one.jpg';
+  const state = (await f.request('POST', first)).body;
+  const previous = await fs.readFile(f.target);
+  state.map.image = 'assets/two.jpg';
+  const originalRename = fs.rename;
+  let attempts = 0;
+  fs.rename = async function (from, to) {
+    if (to === `${f.target}.bak` && ++attempts === 1) {
+      throw Object.assign(new Error('Temporary backup lock'), { code: 'EBUSY' });
+    }
+    return originalRename.call(this, from, to);
+  };
+  let response;
+  try { response = await f.request('POST', state); }
+  finally { fs.rename = originalRename; }
+  assert.equal(response.status, 200);
+  assert.equal(attempts, 2);
+  assert.equal((await f.request()).body.map.image, 'assets/two.jpg');
+  assert.deepEqual(await fs.readFile(`${f.target}.bak`), previous);
+  assert.deepEqual((await fs.readdir(path.dirname(f.target))).sort(), ['regions.js', 'regions.js.bak']);
+});
+
+test('persistent replacement failure stops retrying, logs the error, and retains source and backup', async t => {
+  const f = await fixture(t);
+  const state = (await f.request()).body;
+  state.map.image = 'assets/not-saved.jpg';
+  const originalRename = fs.rename;
+  const failure = Object.assign(new Error('Persistent replacement lock'), { code: 'EPERM' });
+  let attempts = 0;
+  fs.rename = async function (from, to) {
+    if (to === f.target) { attempts++; throw failure; }
+    return originalRename.call(this, from, to);
+  };
+  let response;
+  try { response = await f.request('POST', state); }
+  finally { fs.rename = originalRename; }
+  assert.equal(response.status, 500);
+  assert.equal(attempts, 6);
+  assert.match(response.body.error, /busy or access was denied \(EPERM\)/);
+  assert.deepEqual(await fs.readFile(f.target), f.source);
+  assert.deepEqual(await fs.readFile(`${f.target}.bak`), f.source);
+  assert.deepEqual((await fs.readdir(path.dirname(f.target))).sort(), ['regions.js', 'regions.js.bak']);
+  assert.equal(f.loggedErrors.length, 1);
+  assert.equal(f.loggedErrors[0][1], failure);
+});
+
+test('an external edit between replacement attempts is protected from the retry', async t => {
+  const f = await fixture(t);
+  const state = (await f.request()).body;
+  state.map.image = 'assets/not-saved.jpg';
+  const changed = Buffer.concat([f.source, Buffer.from('// External edit during retry\n')]);
+  const originalRename = fs.rename;
+  let attempts = 0;
+  fs.rename = async function (from, to) {
+    if (to === f.target && ++attempts === 1) {
+      await fs.writeFile(f.target, changed);
+      throw Object.assign(new Error('Temporary replacement lock'), { code: 'EPERM' });
+    }
+    return originalRename.call(this, from, to);
+  };
+  let response;
+  try { response = await f.request('POST', state); }
+  finally { fs.rename = originalRename; }
+  assert.equal(response.status, 409);
+  assert.equal(attempts, 1);
+  assert.deepEqual(await fs.readFile(f.target), changed);
+  assert.deepEqual(await fs.readFile(`${f.target}.bak`), f.source);
+  assert.deepEqual((await fs.readdir(path.dirname(f.target))).sort(), ['regions.js', 'regions.js.bak']);
+  assert.deepEqual(f.loggedErrors, []);
+});
+
+test('backup file validation runs again before retrying its replacement', async t => {
+  const f = await fixture(t);
+  const state = (await f.request()).body;
+  state.map.image = 'assets/not-saved.jpg';
+  const originalRename = fs.rename;
+  let attempts = 0;
+  fs.rename = async function (from, to) {
+    if (to === `${f.target}.bak` && ++attempts === 1) {
+      await fs.mkdir(to);
+      throw Object.assign(new Error('Temporary backup lock'), { code: 'EBUSY' });
+    }
+    return originalRename.call(this, from, to);
+  };
+  let response;
+  try { response = await f.request('POST', state); }
+  finally { fs.rename = originalRename; }
+  assert.equal(response.status, 409);
+  assert.equal(attempts, 1);
+  assert.deepEqual(await fs.readFile(f.target), f.source);
+  assert.equal((await fs.stat(`${f.target}.bak`)).isDirectory(), true);
+  assert.deepEqual((await fs.readdir(path.dirname(f.target))).sort(), ['regions.js', 'regions.js.bak']);
+});
+
+test('unrelated filesystem errors fail immediately and log details without exposing them in the response', async t => {
+  const f = await fixture(t);
+  const state = (await f.request()).body;
+  state.map.image = 'assets/not-saved.jpg';
+  const originalRename = fs.rename;
+  const failure = Object.assign(new Error('Internal filesystem details'), { code: 'EIO' });
+  let attempts = 0;
+  fs.rename = async function (from, to) {
+    if (to === f.target) { attempts++; throw failure; }
+    return originalRename.call(this, from, to);
+  };
+  let response;
+  try { response = await f.request('POST', state); }
+  finally { fs.rename = originalRename; }
+  assert.equal(response.status, 500);
+  assert.equal(attempts, 1);
+  assert.match(response.body.error, /development server terminal/);
+  assert.doesNotMatch(response.body.error, /Internal filesystem details/);
+  assert.deepEqual(await fs.readFile(f.target), f.source);
+  assert.deepEqual((await fs.readdir(path.dirname(f.target))).sort(), ['regions.js', 'regions.js.bak']);
+  assert.equal(f.loggedErrors[0][1], failure);
 });
 
 test('rejects network clients, spoofed hosts, cross-site requests, and POST without Origin', async t => {

@@ -71,6 +71,7 @@ export function compileStory(episodes, research = { sources: [] }, glossary = { 
       const choiceIds = new Set();
       scene.choices.forEach(choice => {
         for (const field of ['id', 'label', 'detail', 'reflection']) required(choice[field], `${key}: choice ${field}`);
+        if (choice.translation !== undefined) required(choice.translation, `${key}: choice translation`);
         if (choiceIds.has(choice.id)) throw new Error(`Duplicate choice: ${key}.${choice.id}`);
         choiceIds.add(choice.id);
         if (choice.lookup !== undefined && !scene.words?.includes(choice.lookup)) throw new Error(`${key}: lookup must name a word in this scene.`);

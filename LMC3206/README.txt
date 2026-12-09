@@ -1,4 +1,4 @@
-BETWEEN TWO LANGUAGES — LMC 3206
+LMC 3206
 ===============================
 
 Run from the repository root:

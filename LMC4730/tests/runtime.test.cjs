@@ -36,7 +36,7 @@ class Element {
   }
 }
 const walk = node => [node, ...node.children.flatMap(walk)];
-function boot({ saved = new Map(), blocked = false, mobile = false, editContent, resizeObserver = true } = {}) {
+function boot({ saved = new Map(), blocked = false, mobile = false, editContent, resizeObserver = true, bookColumns } = {}) {
   const storage = new Map(saved), elements = new Map(), controls = [], events = new Map();
   const mediaListeners = [], resizeObservers = [], windowEvents = new Map();
   const media = { matches: mobile, addEventListener(name, listener) { if (name === 'change') mediaListeners.push(listener); } };
@@ -52,10 +52,21 @@ function boot({ saved = new Map(), blocked = false, mobile = false, editContent,
   }
   const get = id => [...elements.values()].flatMap(walk).find(node => node.id === id);
   Object.assign(get('map-viewport'), { clientWidth: 1440, clientHeight: 900 });
+  if (bookColumns) {
+    for (const id of ['archive-grid', 'journal-images']) Object.assign(get(id), { clientWidth: 400, clientHeight: 500 });
+  }
   const document = {
     querySelector: selector => selector.startsWith('#') ? get(selector.slice(1)) || null : null,
     querySelectorAll: selector => controls.filter(node => Object.hasOwn(node.dataset, selector.slice(6, -1))),
-    createElement: tag => new Element(tag),
+    createElement: tag => {
+      const node = new Element(tag);
+      if (bookColumns) Object.defineProperty(node, 'scrollWidth', { get() {
+        const side = this.parent?.id === 'archive-grid' ? 'information' : 'images';
+        const columns = bookColumns[side] || 1;
+        return this.classList.contains('journal-flow') ? columns * 400 + (columns - 1) * 32 : 0;
+      } });
+      return node;
+    },
     addEventListener(name, handler) { if (!events.has(name)) events.set(name, []); events.get(name).push(handler); },
   };
   const browserWindow = {
@@ -80,6 +91,7 @@ function boot({ saved = new Map(), blocked = false, mobile = false, editContent,
   const research = context.window.MYTHICAL_HUNT_RESEARCH;
   const open = id => {
     if (get('archive').open) get('archive').close();
+    if (id === 'legend') { get('map-legend').click(); return; }
     const marker = [...get('map-regions').children, ...get('map-creatures').children]
       .find(node => (node.dataset.region ? `region:${node.dataset.region}` : `species:${node.dataset.species}`) === id);
     assert.ok(marker, `No map marker for ${id}`);
@@ -97,7 +109,7 @@ function boot({ saved = new Map(), blocked = false, mobile = false, editContent,
     Object.assign(image, { naturalWidth: width, naturalHeight: height });
     image.dispatch('load');
   };
-  const card = id => get('archive-grid').children.find(node => node.dataset.evidence === id);
+  const card = id => walk(get('archive-grid')).find(node => node.dataset.evidence === id);
   function start(id) {
     const note = notes[id];
     open(note.kind === 'region' ? `region:${note.region}` : `species:${note.species}`);
@@ -118,7 +130,7 @@ function boot({ saved = new Map(), blocked = false, mobile = false, editContent,
     content: context.window, read: key => JSON.parse(storage.get(key) || '{}') };
 }
 
-test('six region labels and nine creature icons open exactly their own spread', () => {
+test('six region icons and nine creature icons open exactly their own spread', () => {
   const game = boot();
   assert.equal(game.get('archive').open, false);
   assert.equal(game.get('map-regions').children.length, 6);
@@ -134,26 +146,233 @@ test('six region labels and nine creature icons open exactly their own spread', 
   assert.equal(game.get('journal-region').textContent, 'Region not yet assigned');
   assert.equal(game.storage.size, 0);
 });
-test('clicking the land opens a region; fifteen spreads give thirty bounded pages', () => {
+test('only creatures awaiting content show a lock on both the map and legend', () => {
+  const game = boot();
+  const pending = new Set(['Chupacabra', 'Troll', 'Golem', 'Erlking', 'Jiangshi', 'Mermaid', 'Leviathan', 'Kitsune']);
+  const markers = [...game.get('map-regions').children, ...game.get('map-creatures').children];
+  game.open('legend');
+  const entries = [...walk(game.get('archive-grid')), ...walk(game.get('journal-images'))].filter(node => node.dataset.entry);
+  for (const marker of markers) {
+    const expected = pending.has(marker.dataset.species);
+    const id = marker.dataset.region ? `region:${marker.dataset.region}` : `species:${marker.dataset.species}`;
+    const entry = entries.find(node => node.dataset.entry === id);
+    for (const node of [marker, entry]) {
+      assert.equal(walk(node).filter(child => child.classList.contains('creature-lock')).length, expected ? 1 : 0, id);
+      assert.equal(/Content coming soon/i.test(node.getAttribute('aria-label')), expected, id);
+      assert.ok(!node.disabled, `${id} remains available to inspect`);
+    }
+    if (expected) assert.match(marker.children[2].textContent, /Content coming soon/i);
+  }
+  assert.equal(game.storage.size, 0);
+});
+
+test('adding a valid research note removes a creature content lock before the player earns it', () => {
+  for (const valid of [false, true]) {
+    const game = boot({ editContent(window) {
+      Object.assign(window.MYTHICAL_HUNT_EVIDENCE.chupa_species, { status: 'ready', description: 'An identifying observation.' });
+      window.MYTHICAL_HUNT_RESEARCH.chupa_species = {
+        observation: 'A test observation.', prompt: 'Which conclusion follows?', hint: 'Read the observation.',
+        options: ['Supported', 'Unsupported'], answer: valid ? 0 : 2,
+      };
+    } });
+    const marker = game.get('map-creatures').children.find(node => node.dataset.species === 'Chupacabra');
+    assert.equal(walk(marker).some(node => node.classList.contains('creature-lock')), !valid);
+    game.open('legend');
+    const entry = walk(game.get('journal-images')).find(node => node.dataset.entry === 'species:Chupacabra');
+    assert.equal(walk(entry).some(node => node.classList.contains('creature-lock')), !valid);
+    entry.click();
+    assert.ok(game.card('chupa_species').classList.contains(valid ? 'locked' : 'pending'));
+    assert.equal(game.storage.size, 0, 'Available content is distinct from a research note earned by the player');
+  }
+});
+
+test('missing creature artwork does not lock otherwise available research', () => {
+  for (const image of ['', 'assets/not-present.jpg']) {
+    const game = boot({ editContent(window) { window.MYTHICAL_HUNT_MAP.creatures.Goblin.image = image; } });
+    const marker = game.get('map-creatures').children.find(node => node.dataset.species === 'Goblin');
+    game.open('legend');
+    const entry = walk(game.get('journal-images')).find(node => node.dataset.entry === 'species:Goblin');
+    for (const node of [marker, entry]) {
+      walk(node).find(child => child.tagName === 'img')?.dispatch('error');
+      assert.equal(walk(node).some(child => child.classList.contains('creature-lock')), false);
+      assert.doesNotMatch(node.getAttribute('aria-label'), /Content coming soon/i);
+    }
+    game.start('goblin_species');
+    assert.ok(game.get('research-panel'));
+  }
+});
+
+test('clicking the land opens a region and bounded navigation includes the legend, entries, and final tools', () => {
   const game = boot(), shape = new Element('path');
   shape.dataset.regionShape = 'sea';
   game.get('world-map').dispatch('click', { target: shape });
   assert.equal(game.get('journal-book').dataset.entry, 'region:sea');
-  game.open('region:forest');
+  game.open('legend');
   const visited = new Set();
   assert.equal(game.get('journal-prev').disabled, true);
   game.get('journal-prev').click();
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 17; i++) {
     visited.add(game.get('journal-book').dataset.entry);
-    assert.equal(game.get('journal-info-number').textContent, String(i * 2 + 1));
-    assert.equal(game.get('journal-image-number').textContent, String(i * 2 + 2));
-    assert.match(game.get('journal-position').textContent, /of 30$/);
+    assert.equal(game.get('journal-info-number').textContent, '1');
+    assert.equal(game.get('journal-image-number').textContent, '2');
+    assert.match(game.get('journal-position').textContent, /of 2$/);
     game.get('journal-next').click();
   }
-  assert.equal(visited.size, 15);
+  assert.equal(visited.size, 17);
   assert.equal(game.get('journal-next').disabled, true);
-  assert.equal(game.get('journal-species-name').textContent, 'Kitsune');
+  assert.equal(game.get('journal-book').dataset.entry, 'tools');
 });
+test('the legend names every map icon and links to its own research entry', () => {
+  const game = boot();
+  const markers = [...game.get('map-regions').children, ...game.get('map-creatures').children];
+  game.open('legend');
+  assert.equal(game.get('archive').open, true);
+  assert.equal(game.get('journal-book').dataset.entry, 'legend');
+  assert.equal(game.get('journal-species-name').textContent, 'Regions');
+  assert.equal(game.get('journal-image-title').textContent, 'Creatures');
+  assert.equal(game.get('journal-image-credits').hidden, true);
+  const regionEntries = walk(game.get('archive-grid')).filter(node => node.dataset.entry);
+  const creatureEntries = walk(game.get('journal-images')).filter(node => node.dataset.entry);
+  assert.equal(regionEntries.length, 6);
+  assert.equal(creatureEntries.length, 9);
+  assert.ok(regionEntries.every(entry => entry.dataset.entry.startsWith('region:')));
+  assert.ok(creatureEntries.every(entry => entry.dataset.entry.startsWith('species:')));
+  const entries = [...regionEntries, ...creatureEntries];
+  const entryIds = entries.map(entry => entry.dataset.entry);
+  assert.equal(new Set(entryIds).size, markers.length);
+  for (const marker of markers) {
+    const id = marker.dataset.region ? `region:${marker.dataset.region}` : `species:${marker.dataset.species}`;
+    const name = marker.children[1].textContent;
+    const entry = entries.find(node => node.dataset.entry === id);
+    assert.ok(entry, `${id} must be identifiable in the legend`);
+    assert.equal(entry.tagName, 'button');
+    assert.ok(walk(entry).some(node => node.textContent === name && !node.classList.contains('sr-only')),
+      `${name} must be visible beside its legend icon`);
+    const markerImage = walk(marker).find(node => node.tagName === 'img');
+    const legendImage = walk(entry).find(node => node.tagName === 'img');
+    assert.equal(legendImage?.src, markerImage?.src, `${id} must show the same icon in the map and legend`);
+    entry.click();
+    assert.equal(game.get('journal-book').dataset.entry, id);
+    assert.equal(game.get('journal-species-name').textContent, name);
+    assert.equal(game.get('journal-info-eyebrow').textContent, 'FIELD OBSERVATIONS');
+    assert.equal(game.get('journal-image-eyebrow').textContent, 'ILLUSTRATION PLATES');
+    assert.equal(game.get('journal-image-title').textContent, 'Visual references');
+    assert.equal(game.get('journal-image-subtitle').hidden, false);
+    game.get('journal-regions').click();
+    assert.equal(game.get('journal-book').dataset.entry, 'legend');
+  }
+  assert.equal(game.get('map-progress').textContent, '0 / 10 research notes unlocked');
+  assert.equal(game.storage.size, 0, 'Reading the legend must not unlock notes or change saves');
+});
+
+test('mobile legend announces its two pages and the in-book shortcut returns to regions', () => {
+  const game = boot({ mobile: true });
+  game.open('legend');
+  assert.match(game.get('journal-position').textContent, /Regions/);
+  assert.match(game.get('journal-position').textContent, /Page 1 of 2$/);
+  game.get('journal-next').click();
+  assert.equal(game.get('journal-book').dataset.mobilePage, 'images');
+  assert.match(game.get('journal-position').textContent, /Creatures/);
+  assert.match(game.get('journal-position').textContent, /Page 2 of 2$/);
+  const creature = walk(game.get('journal-images')).find(node => node.dataset.entry === 'species:Goblin');
+  creature.click();
+  assert.equal(game.get('journal-book').dataset.mobilePage, 'information');
+  assert.equal(game.get('journal-book').dataset.entry, 'species:Goblin');
+  assert.match(game.get('journal-position').textContent, /Observations/);
+  game.get('journal-next').click();
+  assert.match(game.get('journal-position').textContent, /Illustrations/);
+  game.get('journal-regions').click();
+  assert.equal(game.get('journal-book').dataset.entry, 'legend');
+  assert.equal(game.get('journal-book').dataset.mobilePage, 'information');
+  assert.equal(game.get('journal-prev').disabled, true);
+  assert.match(game.get('journal-position').textContent, /Regions/);
+});
+
+test('bookmarks reach the region and creature indexes without the old center legend control', () => {
+  for (const mobile of [false, true]) {
+    const game = boot({ mobile });
+    game.open('species:Goblin');
+    assert.equal(game.get('journal-legend'), undefined);
+    game.get('journal-creatures').click();
+    assert.equal(game.get('journal-book').dataset.entry, 'legend');
+    assert.equal(game.get('journal-book').dataset.sheet, '0');
+    assert.equal(game.get('journal-image-title').textContent, 'Creatures');
+    if (mobile) assert.equal(game.get('journal-book').dataset.mobilePage, 'images');
+    assert.ok(walk(game.get('journal-images')).some(node => node.dataset.entry === 'species:Goblin'));
+    game.get('journal-regions').click();
+    assert.equal(game.get('journal-book').dataset.entry, 'legend');
+    assert.equal(game.get('journal-book').dataset.sheet, '0');
+    assert.equal(game.get('journal-book').dataset.mobilePage, 'information');
+    assert.equal(game.get('journal-prev').disabled, true);
+    assert.ok(walk(game.get('archive-grid')).some(node => node.dataset.entry === 'region:forest'));
+    assert.equal(game.storage.size, 0);
+  }
+});
+
+test('Edit map is available only on the final book page and returns to the normal editor URL', () => {
+  const game = boot();
+  const links = () => [...walk(game.get('archive-grid')), ...walk(game.get('journal-images'))]
+    .filter(node => node.tagName === 'a' && node.href === 'map-editor.html');
+  game.open('legend');
+  assert.equal(links().length, 0);
+  game.open('species:Goblin');
+  assert.equal(links().length, 0);
+  game.get('journal-tools').click();
+  assert.equal(game.get('journal-book').dataset.entry, 'tools');
+  assert.equal(game.get('journal-next').disabled, true);
+  assert.equal(links().length, 1);
+  const link = links()[0];
+  assert.ok(walk(game.get('journal-images')).includes(link));
+  assert.equal(link.href, 'map-editor.html');
+  assert.equal(link.textContent, 'Edit map');
+  game.get('journal-prev').click();
+  assert.equal(game.get('journal-book').dataset.entry, 'species:Kitsune');
+  assert.equal(links().length, 0);
+  assert.equal(game.storage.size, 0);
+});
+
+test('overflow pages advance within an entry before changing entries and keep research answers', () => {
+  const game = boot({ bookColumns: { information: 3, images: 2 } });
+  game.start('goblin_species');
+  const form = game.get('research-panel');
+  walk(form).find(node => node.tagName === 'input' && node.value === '1').dispatch('change');
+  for (let sheet = 0; sheet < 3; sheet++) {
+    assert.equal(game.get('journal-book').dataset.entry, 'species:Goblin');
+    assert.equal(game.get('journal-book').dataset.sheet, String(sheet));
+    assert.equal(game.get('research-panel'), form);
+    assert.equal(game.get('journal-info-number').textContent, String(sheet * 2 + 1));
+    assert.equal(game.get('journal-image-number').textContent, sheet < 2 ? String(sheet * 2 + 2) : '');
+    assert.match(game.get('journal-position').textContent, /of 5$/);
+    if (sheet < 2) game.get('journal-next').click();
+  }
+  game.get('journal-prev').click();
+  assert.equal(game.get('journal-book').dataset.sheet, '1');
+  assert.equal(game.get('research-panel'), form);
+  form.dispatch('submit');
+  assert.deepEqual(game.read(journalKey).found, ['goblin_species']);
+});
+
+test('mobile turns each overflow sheet in both directions before leaving its entry', () => {
+  const game = boot({ mobile: true, bookColumns: { information: 3, images: 2 } });
+  game.open('species:Goblin');
+  for (let page = 0; page < 5; page++) {
+    assert.equal(game.get('journal-book').dataset.entry, 'species:Goblin');
+    assert.equal(game.get('journal-book').dataset.sheet, String(Math.floor(page / 2)));
+    assert.equal(game.get('journal-book').dataset.mobilePage, page % 2 ? 'images' : 'information');
+    assert.match(game.get('journal-position').textContent, new RegExp(`Page ${page + 1} of 5$`));
+    game.get('journal-next').click();
+  }
+  assert.notEqual(game.get('journal-book').dataset.entry, 'species:Goblin');
+  game.get('journal-prev').click();
+  for (let page = 4; page >= 0; page--) {
+    assert.equal(game.get('journal-book').dataset.entry, 'species:Goblin');
+    assert.equal(game.get('journal-book').dataset.sheet, String(Math.floor(page / 2)));
+    assert.equal(game.get('journal-book').dataset.mobilePage, page % 2 ? 'images' : 'information');
+    game.get('journal-prev').click();
+  }
+  assert.notEqual(game.get('journal-book').dataset.entry, 'species:Goblin');
+});
+
 test('blank and wrong answers keep information locked, give hints, and allow retry', () => {
   const game = boot();
   game.open('species:Goblin');
@@ -205,12 +424,13 @@ test('invalid or missing questions stay pending rather than providing free unloc
     assert.equal(game.get('map-progress').textContent, '0 / 9 research notes unlocked');
   }
 });
-test('page changes and closing invalidate unfinished questions without preventing a retry', () => {
-  for (const close of [false, true]) {
+test('entry changes, bookmarks, and closing invalidate unfinished questions without preventing a retry', () => {
+  for (const action of ['next', 'legend', 'close']) {
     const game = boot(); game.start('goblin_species');
     const form = game.get('research-panel');
     walk(form).find(node => node.tagName === 'input' && node.value === '1').dispatch('change');
-    if (close) game.get('archive').close(); else game.get('journal-next').click();
+    if (action === 'close') game.get('archive').close();
+    else game.get(action === 'legend' ? 'journal-regions' : 'journal-next').click();
     form.dispatch('submit'); assert.equal(game.storage.size, 0);
     game.start('goblin_species'); game.answer(1);
     assert.deepEqual(game.read(journalKey).found, ['goblin_species']);
@@ -227,25 +447,25 @@ test('keyboard arrows do not hijack radios, selectors, research, or closed dialo
   assert.ok(game.get('research-panel'));
 });
 test('mobile turns through every information and image page with bounded controls', () => {
-  const game = boot({ mobile: true }); game.open('region:forest');
+  const game = boot({ mobile: true }); game.open('legend');
   assert.equal(game.get('journal-prev').disabled, true);
   const visited = new Set();
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 34; i++) {
     const book = game.get('journal-book');
     visited.add(`${book.dataset.entry}:${book.dataset.mobilePage}`);
     assert.equal(book.dataset.mobilePage, i % 2 ? 'images' : 'information');
-    assert.equal(game.get('journal-info-number').textContent, String(Math.floor(i / 2) * 2 + 1));
-    assert.equal(game.get('journal-next').disabled, i === 29);
+    assert.equal(game.get('journal-info-number').textContent, '1');
+    assert.equal(game.get('journal-next').disabled, i === 33);
     game.get('journal-next').click();
   }
-  assert.equal(visited.size, 30);
-  assert.equal(game.get('journal-book').dataset.entry, 'species:Kitsune');
-  for (let i = 29; i >= 0; i--) {
+  assert.equal(visited.size, 34);
+  assert.equal(game.get('journal-book').dataset.entry, 'tools');
+  for (let i = 33; i >= 0; i--) {
     assert.equal(game.get('journal-book').dataset.mobilePage, i % 2 ? 'images' : 'information');
     assert.equal(game.get('journal-prev').disabled, i === 0);
     game.get('journal-prev').click();
   }
-  assert.equal(game.get('journal-book').dataset.entry, 'region:forest');
+  assert.equal(game.get('journal-book').dataset.entry, 'legend');
 });
 test('mobile research survives looking at its illustration page; map clicks reset to information', () => {
   const game = boot({ mobile: true }); game.start('goblin_species');
@@ -263,17 +483,17 @@ test('mobile research survives looking at its illustration page; map clicks rese
   assert.equal(game.get('journal-book').dataset.mobilePage, 'information');
 });
 test('resizing the book updates mobile page bounds without losing the current entry', () => {
-  const game = boot(); game.open('species:Kitsune');
+  const game = boot(); game.open('species:Kitsune'); game.get('journal-next').click();
   assert.equal(game.get('journal-next').disabled, true);
   game.resize(true);
-  assert.equal(game.get('journal-book').dataset.entry, 'species:Kitsune');
+  assert.equal(game.get('journal-book').dataset.entry, 'tools');
   assert.equal(game.get('journal-next').disabled, false);
   game.get('journal-next').click();
   assert.equal(game.get('journal-next').disabled, true);
   game.resize(false);
   assert.equal(game.get('journal-next').disabled, true);
   game.get('journal-prev').click();
-  assert.notEqual(game.get('journal-book').dataset.entry, 'species:Kitsune');
+  assert.notEqual(game.get('journal-book').dataset.entry, 'tools');
 });
 
 test('map has no toolbar and keeps research status accessible without visible captions', () => {
@@ -281,8 +501,10 @@ test('map has no toolbar and keeps research status accessible without visible ca
   for (const id of ['open-journal', 'help-button', 'map-reset']) assert.equal(game.get(id), undefined);
   assert.ok(game.get('map-progress').classList.contains('sr-only'));
   for (const marker of [...game.get('map-regions').children, ...game.get('map-creatures').children]) {
+    assert.ok(marker.children[1].classList.contains('sr-only'));
     assert.ok(marker.children[2].classList.contains('sr-only'));
     assert.match(marker.getAttribute('aria-label'), /Open journal/);
+    assert.ok(marker.getAttribute('aria-label').includes(marker.children[1].textContent));
   }
 });
 
@@ -341,11 +563,11 @@ test('region and creature image pages preserve supplied art and missing-image fa
   const regionImages = game.content.MYTHICAL_HUNT_REGION_ENTRIES.region_forest.images;
   assert.equal(game.get('journal-images').dataset.count, String(regionImages.length));
   assert.equal(game.get('journal-image-credits').hidden, !regionImages.length);
-  game.open('species:Goblin'); assert.equal(game.get('journal-images').children.length, 1);
+  game.open('species:Goblin'); assert.equal(walk(game.get('journal-images')).filter(node => node.tagName === 'figure').length, 1);
   assert.equal(game.get('journal-image-credits').hidden, false);
-  const figure = game.get('journal-images').children[0]; figure.children[0].dispatch('error');
+  const figure = walk(game.get('journal-images')).find(node => node.tagName === 'figure'); figure.children[0].dispatch('error');
   assert.equal(figure.children[0].className, 'journal-missing-image');
-  game.open('region:sky'); assert.equal(game.get('journal-images').children[0].className, 'journal-empty-art');
+  game.open('region:sky'); assert.ok(walk(game.get('journal-images')).some(node => node.classList.contains('journal-empty-art')));
   assert.equal(game.get('journal-image-credits').hidden, true);
   assert.equal(game.storage.size, 0);
 });
@@ -462,12 +684,12 @@ test('map, region icons, creature icons, and book illustrations can use independ
   assert.equal(region.children[0].children[0].src, 'assets/forest-1.jpg');
   assert.equal(creature.children[0].children[0].src, 'assets/goblin-1.jpg');
   game.open('region:forest');
-  let figure = game.get('journal-images').children[0];
+  let figure = walk(game.get('journal-images')).find(node => node.tagName === 'figure');
   assert.equal(figure.children[0].src, 'assets/regions/tree_of_life.jpg');
   assert.equal(figure.children[0].alt, 'Region test art');
   assert.equal(figure.children[1].textContent, 'Region caption');
   game.open('species:Goblin');
-  figure = game.get('journal-images').children[0];
+  figure = walk(game.get('journal-images')).find(node => node.tagName === 'figure');
   assert.equal(figure.children[0].src, 'assets/goblin-2.jpg');
   assert.equal(figure.children[0].alt, 'Creature test art');
   assert.equal(figure.children[1].textContent, 'Creature caption');
@@ -500,6 +722,32 @@ test('region and creature icons restore their glyphs when images fail or are bla
       marker.click();
       assert.equal(game.get('archive').open, true);
       game.get('archive').close();
+    }
+  }
+});
+
+test('legend icons retain readable names and working entry links when artwork fails or is blank', () => {
+  for (const image of ['assets/not-present.jpg', '', '   ']) {
+    const game = boot({ editContent(window) {
+      Object.assign(window.MYTHICAL_HUNT_MAP.regions.forest, { image, symbol: 'F' });
+      Object.assign(window.MYTHICAL_HUNT_MAP.creatures.Goblin, { image, mark: 'G' });
+    } });
+    for (const [id, page, glyph] of [['region:forest', 'archive-grid', 'F'], ['species:Goblin', 'journal-images', 'G']]) {
+      game.open('legend');
+      const entry = walk(game.get(page)).find(node => node.dataset.entry === id);
+      const badge = entry.children[0];
+      if (image.trim()) {
+        const illustration = walk(badge).find(node => node.tagName === 'img');
+        assert.equal(illustration.alt, '');
+        illustration.dispatch('error');
+      } else {
+        assert.equal(walk(badge).filter(node => node.tagName === 'img').length, 0);
+      }
+      assert.ok(walk(badge).some(node => node.textContent === glyph));
+      assert.equal(badge.classList.contains('has-image'), false);
+      entry.click();
+      assert.equal(game.get('journal-book').dataset.entry, id);
+      assert.ok(game.get('journal-species-name').textContent);
     }
   }
 });

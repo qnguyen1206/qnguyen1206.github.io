@@ -49,7 +49,7 @@
     if (!groups.has(note.species)) groups.set(note.species, []);
     groups.get(note.species).push([id, note]);
   }
-  const spreads = [];
+  const spreads = [{ id: 'legend', kind: 'legend', name: 'Map legend', entries: [], images: [] }];
   const addCreature = (species, entries) => spreads.push({
     id: `species:${species}`, kind: 'species', name: species,
     region: entries[0][1].region, entries, images: art[species] || [],
@@ -61,7 +61,11 @@
     for (const [species, entries] of groups) if (entries[0][1].region === region) addCreature(species, entries);
   }
   for (const [species, entries] of groups) if (!Object.hasOwn(map.regions, entries[0][1].region)) addCreature(species, entries);
+  spreads.push({ id: 'tools', kind: 'tools', name: 'Map tools', entries: [], images: [] });
   let journalIndex = 0;
+  let sheetIndex = 0;
+  let pageCounts = { information: 1, images: 1 };
+  let flows = {};
   let researchSession = null;
   const markers = new Map();
   const singlePage = window.matchMedia('(max-width: 700px)');
@@ -76,14 +80,15 @@
     const ready = spread.entries.filter(([id]) => isReady(id));
     return { total: ready.length, found: ready.filter(([id]) => journal.found.includes(id)).length };
   }
+  const isPendingCreature = spread => spread.kind === 'species' && !spread.entries.some(([id]) => isReady(id));
   function updateProgress() {
     $('#map-progress').textContent = `${journal.found.length} / ${available.length} research notes unlocked`;
     for (const spread of spreads) {
       const marker = markers.get(spread.id);
       if (!marker) continue;
       const { total, found } = progressFor(spread);
-      const status = total ? `${found} / ${total} researched` : 'Research pending';
-      marker.status.textContent = spread.region === null ? 'Unassigned · Pending' : status;
+      const status = total ? `${found} / ${total} researched` : isPendingCreature(spread) ? 'Content coming soon' : 'Research pending';
+      marker.status.textContent = spread.region === null ? `Unassigned · ${status}` : status;
       marker.button.classList.toggle('is-complete', total > 0 && found === total);
       marker.button.setAttribute('aria-label', `${spread.name} ${spread.kind === 'region' ? 'region' : 'creature'} — ${status}. Open journal.`);
     }
@@ -132,12 +137,46 @@
   }
 
   const mapCoordinate = value => Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 50;
+  const pinFor = spread => spread.kind === 'region' ? map.regions[spread.region]
+    : spread.kind === 'species' ? map.creatures[spread.name] : null;
+  function createIcon(spread) {
+    const isRegion = spread.kind === 'region';
+    const pin = pinFor(spread) || {};
+    const fallback = (isRegion ? pin.symbol : pin.mark) || spread.name.charAt(0);
+    const badge = element('span', isRegion ? 'map-region-symbol' : 'creature-medallion', fallback);
+    badge.setAttribute('aria-hidden', 'true');
+    if (hasText(pin.image)) {
+      const image = element('img');
+      image.alt = '';
+      // Reserve icon dimensions before the full-resolution image loads.
+      image.width = 48;
+      image.height = 48;
+      image.decoding = 'async';
+      image.draggable = false;
+      badge.classList.add('has-image');
+      image.addEventListener('error', () => {
+        badge.classList.remove('has-image');
+        badge.replaceChildren(element('span', '', fallback));
+      }, { once: true });
+      image.src = pin.image.trim();
+      badge.replaceChildren(image);
+    }
+    return badge;
+  }
+  function addPendingLock(button, spread) {
+    if (!isPendingCreature(spread)) return;
+    const lock = element('span', 'creature-lock');
+    lock.setAttribute('aria-hidden', 'true');
+    button.classList.add('is-pending');
+    button.setAttribute('title', 'Content coming soon');
+    button.append(lock);
+  }
   function renderMap() {
     $('#map-regions').replaceChildren();
     $('#map-creatures').replaceChildren();
     for (const spread of spreads) {
       const isRegion = spread.kind === 'region';
-      const pin = isRegion ? map.regions[spread.region] : map.creatures[spread.name];
+      const pin = pinFor(spread);
       if (!pin) continue;
       const button = element('button', isRegion ? 'map-region' : 'creature-pin');
       button.type = 'button';
@@ -145,25 +184,12 @@
       button.style.top = `${mapCoordinate(pin.y)}%`;
       if (isRegion) button.dataset.region = spread.region;
       else button.dataset.species = spread.name;
-      const fallback = (isRegion ? pin.symbol : pin.mark) || spread.name.charAt(0);
-      const badge = element('span', isRegion ? 'map-region-symbol' : 'creature-medallion', fallback);
-      badge.setAttribute('aria-hidden', 'true');
-      if (hasText(pin.image)) {
-        const image = element('img');
-        image.alt = '';
-        image.decoding = 'async';
-        image.draggable = false;
-        badge.classList.add('has-image');
-        image.addEventListener('error', () => {
-          badge.classList.remove('has-image');
-          badge.replaceChildren(element('span', '', fallback));
-        }, { once: true });
-        image.src = pin.image.trim();
-        badge.replaceChildren(image);
-      }
-      const label = element('strong', '', spread.name);
+      const badge = createIcon(spread);
+      // Retain names for assistive technology and the editor's drag controls.
+      const label = element('strong', 'sr-only', spread.name);
       const status = element('small', 'sr-only');
       button.append(badge, label, status);
+      addPendingLock(button, spread);
       button.addEventListener('click', () => openJournal(spread.id));
       $(isRegion ? '#map-regions' : '#map-creatures').append(button);
       markers.set(spread.id, { button, status });
@@ -175,57 +201,177 @@
     $('#journal-book').dataset.mobilePage = page;
     updateJournalNavigation();
   }
+  const pageRoot = side => $(side === 'information' ? '#archive-grid' : '#journal-images');
+  const paperWidth = root => root.getBoundingClientRect?.().width || root.clientWidth || 0;
+  function pageSlots() {
+    const slots = [];
+    for (let sheet = 0; sheet < Math.max(...Object.values(pageCounts)); sheet++) {
+      for (const side of ['information', 'images']) if (sheet < pageCounts[side]) slots.push({ sheet, side });
+    }
+    return slots;
+  }
+  function slotIndex(side = $('#journal-book').dataset.mobilePage) {
+    return pageSlots().findIndex(slot => slot.sheet === sheetIndex && slot.side === side);
+  }
+  function wrapPages() {
+    flows = {};
+    for (const side of ['information', 'images']) {
+      const root = pageRoot(side);
+      const flow = element('div', 'journal-flow');
+      flow.append(...Array.from(root.children));
+      root.replaceChildren(flow);
+      flows[side] = flow;
+    }
+  }
+  function visibleIn(node, root) {
+    if (!node.getClientRects || !root.getBoundingClientRect) return true;
+    const box = root.getBoundingClientRect();
+    return Array.from(node.getClientRects()).some(rect => rect.width > 0 && rect.height > 0
+      && rect.right > box.left + 1 && rect.left < box.right - 1 && rect.bottom > box.top && rect.top < box.bottom);
+  }
+  function paintPages() {
+    const book = $('#journal-book');
+    book.classList.remove('is-turning');
+    book.dataset.sheet = String(sheetIndex);
+    for (const side of ['information', 'images']) {
+      const root = pageRoot(side), flow = flows[side];
+      if (!flow) continue;
+      flow.style.transform = `translateX(${-sheetIndex * (paperWidth(root) + 32)}px)`;
+      const visible = sheetIndex < pageCounts[side] && (!singlePage.matches || book.dataset.mobilePage === side);
+      flow.inert = !visible;
+      flow.setAttribute('aria-hidden', String(!visible));
+      for (const child of flow.children) {
+        const onPage = visible && visibleIn(child, root);
+        child.inert = !onPage;
+        child.setAttribute('aria-hidden', String(!onPage));
+      }
+      // Off-page links and answers must not receive keyboard focus through the clipped paper.
+      for (const control of flow.querySelectorAll?.('a, button, input, select, textarea') || []) {
+        control.inert = !visible || !visibleIn(control, root);
+      }
+    }
+    updateJournalNavigation();
+  }
+  function layoutPages() {
+    if (!$('#archive').open || !flows.information) return;
+    const book = $('#journal-book');
+    book.classList.remove('is-turning');
+    const side = book.dataset.mobilePage || 'information';
+    // Measure both leaves even when a narrow screen displays only one at a time.
+    for (const name of ['information', 'images']) {
+      book.dataset.mobilePage = name;
+      const root = pageRoot(name), flow = flows[name];
+      flow.style.transform = 'none';
+      if (root.clientWidth > 0 && root.clientHeight > 0) {
+        const width = paperWidth(root);
+        flow.style.columnWidth = `${width}px`;
+        pageCounts[name] = Math.max(1, Math.ceil(((flow.scrollWidth || width) + 32 - 1) / (width + 32)));
+      } else pageCounts[name] = 1;
+    }
+    sheetIndex = Math.min(sheetIndex, Math.max(...Object.values(pageCounts)) - 1);
+    book.dataset.mobilePage = sheetIndex < pageCounts[side] ? side : side === 'information' ? 'images' : 'information';
+    paintPages();
+  }
+  function revealPageFor(node, side = 'information') {
+    $('#journal-book').classList.remove('is-turning');
+    const root = pageRoot(side);
+    const rect = node?.getClientRects?.()[0];
+    if (rect && root.clientWidth > 0) {
+      const width = paperWidth(root);
+      const offset = rect.left - root.getBoundingClientRect().left + sheetIndex * (width + 32);
+      sheetIndex = Math.max(0, Math.min(pageCounts[side] - 1, Math.floor((offset + 1) / (width + 32))));
+    }
+    $('#journal-book').dataset.mobilePage = side;
+    paintPages();
+  }
   function updateJournalNavigation() {
-    const images = singlePage.matches && $('#journal-book').dataset.mobilePage === 'images';
-    const page = journalIndex * 2 + 1;
+    const book = $('#journal-book');
+    const images = singlePage.matches && book.dataset.mobilePage === 'images';
+    const slots = pageSlots();
+    const current = Math.max(0, slotIndex());
     const spread = spreads[journalIndex];
-    $('#journal-prev').disabled = journalIndex === 0 && !images;
-    $('#journal-next').disabled = journalIndex === spreads.length - 1 && (!singlePage.matches || images);
+    const pageName = spread.kind === 'legend' ? (images ? 'Creatures' : 'Regions')
+      : spread.kind === 'tools' ? (images ? 'Map tools' : 'Field journal') : (images ? 'Illustrations' : 'Observations');
+    const first = singlePage.matches ? current === 0 : sheetIndex === 0;
+    const last = singlePage.matches ? current === slots.length - 1 : sheetIndex === Math.max(...Object.values(pageCounts)) - 1;
+    $('#journal-prev').disabled = journalIndex === 0 && first;
+    $('#journal-next').disabled = journalIndex === spreads.length - 1 && last;
+    const numbers = ['information', 'images'].map(side => slots.findIndex(slot => slot.sheet === sheetIndex && slot.side === side) + 1);
+    $('#journal-info-number').textContent = numbers[0] ? String(numbers[0]) : '';
+    $('#journal-image-number').textContent = numbers[1] ? String(numbers[1]) : '';
+    const shown = numbers.filter(Boolean);
     $('#journal-position').textContent = singlePage.matches
-      ? `${spread.name} · ${images ? 'Illustrations' : 'Observations'} · Page ${page + Number(images)} of ${spreads.length * 2}`
-      : `${spread.name} · Pages ${page}–${page + 1} of ${spreads.length * 2}`;
+      ? `${spread.name} · ${pageName} · Page ${current + 1} of ${slots.length}`
+      : `${spread.name} · ${shown.length > 1 ? `Pages ${shown.join('–')}` : `Page ${shown[0]}`} of ${slots.length}`;
     $('#journal-title').textContent = `Field journal — ${spread.name}`;
+    const section = spread.kind === 'tools' ? 'tools' : spread.kind === 'species' ? 'creatures'
+      : spread.kind === 'region' ? 'regions' : book.dataset.mobilePage === 'images' ? 'creatures' : 'regions';
+    for (const name of ['regions', 'creatures', 'tools']) $('#journal-' + name).setAttribute('aria-current', section === name ? 'page' : 'false');
     if (document.activeElement === $('#journal-prev') && $('#journal-prev').disabled) $('#journal-next').focus();
     if (document.activeElement === $('#journal-next') && $('#journal-next').disabled) $('#journal-prev').focus();
   }
-  function animateSpread() {
+  function animateSpread(direction = 1) {
     const book = $('#journal-book');
-    book.getAnimations?.({ subtree: true }).forEach(animation => { animation.cancel(); animation.play(); });
+    book.classList.remove('is-turning');
+    book.dataset.turn = direction < 0 ? 'backward' : 'forward';
+    // Restart the paper animation, including consecutive turns in the same direction.
+    void book.offsetWidth;
     book.classList.add('is-turning');
   }
-  function openJournal(id = spreads[journalIndex]?.id) {
+  function openJournal(id = spreads[journalIndex]?.id, side = 'information', direction = 1) {
     const index = spreads.findIndex(spread => spread.id === id);
     if (index < 0) return;
     journalIndex = index;
+    sheetIndex = 0;
+    pageCounts = { information: 1, images: 1 };
     researchSession = null;
-    showJournalPage('information');
-    renderJournal();
+    $('#journal-book').dataset.mobilePage = side;
     if (!$('#archive').open) $('#archive').showModal();
-    animateSpread();
+    renderJournal();
+    animateSpread(direction);
   }
   function turnJournal(direction) {
     if (!$('#archive').open || (direction !== -1 && direction !== 1)) return;
-    const images = $('#journal-book').dataset.mobilePage === 'images';
-    // A narrow screen turns one paper page at a time, including illustrations.
-    if (singlePage.matches && ((direction === 1 && !images) || (direction === -1 && images))) {
-      showJournalPage(images ? 'information' : 'images');
-      animateSpread();
+    const slots = pageSlots();
+    const next = singlePage.matches ? slotIndex() + direction : sheetIndex + direction;
+    const count = singlePage.matches ? slots.length : Math.max(...Object.values(pageCounts));
+    if (next >= 0 && next < count) {
+      sheetIndex = singlePage.matches ? slots[next].sheet : next;
+      if (singlePage.matches) $('#journal-book').dataset.mobilePage = slots[next].side;
+      paintPages();
+      animateSpread(direction);
       return;
     }
     const index = journalIndex + direction;
     if (index < 0 || index >= spreads.length) return;
-    openJournal(spreads[index].id);
-    if (singlePage.matches && direction === -1) showJournalPage('images');
+    openJournal(spreads[index].id, direction < 0 ? 'images' : 'information', direction);
+    if (direction < 0) {
+      const last = pageSlots().at(-1);
+      sheetIndex = last.sheet;
+      $('#journal-book').dataset.mobilePage = last.side;
+      paintPages();
+    }
   }
   function renderJournal() {
     const spread = spreads[journalIndex];
     if (!spread) return;
+    const isLegend = spread.kind === 'legend';
+    const isTools = spread.kind === 'tools';
     updateProgress();
-    $('#journal-species-name').textContent = spread.name;
+    $('#journal-info-eyebrow').textContent = isLegend ? 'MAP LEGEND' : isTools ? 'END OF THE BOOK' : 'FIELD OBSERVATIONS';
+    $('#journal-species-name').textContent = isLegend ? 'Regions' : isTools ? 'Field journal' : spread.name;
+    $('#journal-region').hidden = isLegend || isTools;
     $('#journal-region').textContent = spread.kind === 'region' ? 'REGION RESEARCH' : regions[spread.region]?.name || 'Region not yet assigned';
+    $('#journal-image-eyebrow').textContent = isLegend ? 'MAP LEGEND' : isTools ? 'ATLAS' : 'ILLUSTRATION PLATES';
+    $('#journal-image-title').textContent = isLegend ? 'Creatures' : isTools ? 'Map tools' : 'Visual references';
+    $('#journal-image-subtitle').hidden = isLegend || isTools;
+    $('#journal-image-page').setAttribute('aria-label', isLegend ? 'Creature map legend' : isTools ? 'Map tools' : 'Region or creature images');
+    $('#journal-images').setAttribute('aria-label', isLegend ? 'Creature icons and names' : isTools ? 'Map tools' : 'Reference image collection');
+    $('#archive-grid').setAttribute('aria-label', isLegend ? 'Region icons and names' : 'Information and research challenges');
     $('#journal-book').dataset.entry = spread.id;
     const grid = $('#archive-grid');
     grid.replaceChildren();
+    if (isLegend) renderLegend();
     for (const [id, note] of spread.entries) {
       const found = journal.found.includes(id);
       const pending = !isReady(id);
@@ -246,13 +392,47 @@
       }
       grid.append(card);
     }
-    if (!spread.entries.length) grid.append(element('p', '', 'Research notes will be added here.'));
-    grid.scrollTop = 0;
-    renderImages(spread);
-    const page = journalIndex * 2 + 1;
-    $('#journal-info-number').textContent = String(page);
-    $('#journal-image-number').textContent = String(page + 1);
-    updateJournalNavigation();
+    if (isTools) renderTools();
+    else if (!isLegend) {
+      if (!spread.entries.length) grid.append(element('p', '', 'Research notes will be added here.'));
+      renderImages(spread);
+    }
+    wrapPages();
+    layoutPages();
+  }
+  function renderLegend() {
+    const gallery = $('#journal-images');
+    gallery.replaceChildren();
+    gallery.dataset.count = '0';
+    $('#journal-image-credits').hidden = true;
+    $('#journal-image-credits').textContent = '';
+    for (const spread of spreads) {
+      if (!['region', 'species'].includes(spread.kind)) continue;
+      const entry = element('button', 'legend-entry');
+      entry.type = 'button';
+      entry.dataset.entry = spread.id;
+      entry.append(createIcon(spread), element('span', 'legend-name', spread.name));
+      addPendingLock(entry, spread);
+      entry.setAttribute('aria-label', `${spread.name}${isPendingCreature(spread) ? ' — Content coming soon' : ''}. Open journal entry.`);
+      entry.addEventListener('click', () => {
+        openJournal(spread.id);
+        $('#archive-grid').focus({ preventScroll: true });
+      });
+      $(spread.kind === 'region' ? '#archive-grid' : '#journal-images').append(entry);
+    }
+    gallery.scrollTop = 0;
+  }
+  function renderTools() {
+    $('#archive-grid').append(element('p', '', `${journal.found.length} of ${available.length} research notes recorded.`));
+    const gallery = $('#journal-images');
+    gallery.replaceChildren();
+    gallery.dataset.count = '0';
+    $('#journal-image-credits').hidden = true;
+    const tools = element('div', 'journal-tools');
+    const link = element('a', 'journal-editor-link', 'Edit map');
+    link.href = 'map-editor.html';
+    tools.append(link);
+    gallery.append(tools);
   }
   function renderImages(spread) {
     const gallery = $('#journal-images');
@@ -325,6 +505,8 @@
     back.addEventListener('click', () => {
       researchSession = null;
       renderJournal();
+      const card = Array.from(flows.information.children).find(node => node.dataset.evidence === id);
+      revealPageFor(card);
       grid.focus({ preventScroll: true });
     });
     form.append(observation, prompt, answers, feedback, submit, back);
@@ -351,19 +533,27 @@
         inputs.forEach(input => { input.disabled = true; });
         back.textContent = 'Read the unlocked note';
       }
-      feedback.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+      layoutPages();
+      revealPageFor(feedback);
     });
-    grid.replaceChildren(form);
-    grid.scrollTop = 0;
+    sheetIndex = 0;
+    flows.information.replaceChildren(form);
+    layoutPages();
     grid.focus({ preventScroll: true });
   }
 
+  $('#map-legend').addEventListener('click', () => openJournal('legend'));
+  $('#journal-regions').addEventListener('click', () => openJournal('legend', 'information', -1));
+  $('#journal-creatures').addEventListener('click', () => openJournal('legend', 'images', -1));
+  $('#journal-tools').addEventListener('click', () => openJournal('tools', 'images'));
   $('#journal-prev').addEventListener('click', () => turnJournal(-1));
   $('#journal-next').addEventListener('click', () => turnJournal(1));
   singlePage.addEventListener('change', () => {
     if (singlePage.matches && document.activeElement?.closest('#journal-image-page')) showJournalPage('images');
-    else updateJournalNavigation();
+    layoutPages();
   });
+  window.addEventListener('resize', layoutPages);
+  document.fonts?.ready.then(layoutPages);
   let backdropPress = false;
   $('#archive').addEventListener('pointerdown', event => { backdropPress = event.target === $('#archive'); });
   $('#archive').addEventListener('click', event => {

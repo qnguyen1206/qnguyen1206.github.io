@@ -27,7 +27,8 @@ function persist() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
   catch { savingAvailable = false; }
   hasSave = true;
-  $('save-status').textContent = savingAvailable ? 'Saved on this device' : 'Saving unavailable · keep this tab open';
+  $('save-status').hidden = savingAvailable;
+  $('save-status').textContent = savingAvailable ? '' : 'Saving unavailable · keep this tab open';
 }
 function screen(name) {
   activeScreen = name;
@@ -55,10 +56,8 @@ function render(focus = false) {
   $('scene-image').alt = descriptions[episode.theme];
   $('scene-stage').dataset.theme = episode.theme;
   $('scene-location').textContent = episode.subtitle;
-  $('scene-theme').textContent = episode.focus;
-  $('scene-number').textContent = `${String(node.sceneIndex + 1).padStart(2, '0')} / ${String(story.scenes.length).padStart(2, '0')}`;
   $('scene-title').textContent = node.sceneTitle;
-  $('speaker').textContent = node.speaker === 'An' ? 'AN · YOUR THOUGHTS & WORDS' : node.speaker.toUpperCase();
+  $('speaker').textContent = node.speaker === 'Your words' ? 'AN' : node.speaker.toUpperCase();
   $('character-name').textContent = node.speaker === 'Your words' ? 'An' : node.speaker;
   $('character-monogram').textContent = node.speaker === 'Your words' ? 'A' : node.speaker[0];
   $('character-role').textContent = roles[node.speaker] || 'In this conversation';
@@ -74,14 +73,14 @@ function render(focus = false) {
     const button = element('button', undefined, 'choice');
     button.append(element('span', String(i + 1).padStart(2, '0'), 'choice-number'));
     const copy = element('span');
-    copy.append(element('strong', choice.label), element('small', choice.detail));
-    button.append(copy, element('span', '↗', 'choice-arrow'));
+    copy.append(element('strong', choice.label));
+    if (choice.translation) copy.append(element('small', choice.translation));
+    button.append(copy);
     button.addEventListener('click', () => move(i));
     $('choices').append(button);
   });
   $('next-button').hidden = Boolean(node.choices);
   $('back-button').disabled = state.trail.length === 1;
-  $('reading-hint').textContent = node.choices ? 'Choose what feels like you' : 'Take your time';
   $('next-button').firstChild.textContent = node.next === 'end' ? 'Finish story ' : 'Continue ';
   $('episode-progress').replaceChildren(...story.episodes.map((item, i) => {
     const li = element('li');
@@ -129,7 +128,7 @@ function back() {
 function renderEntries(container) {
   const entries = getJournal(story, state);
   container.replaceChildren();
-  if (!entries.length) { container.append(element('p', 'Your journal begins with your first choice. There is nothing to get right before you begin.', 'empty-journal')); return; }
+  if (!entries.length) { container.append(element('p', 'No choices yet.', 'empty-journal')); return; }
   entries.forEach((entry, i) => {
     const article = element('article', undefined, 'journal-entry');
     article.append(element('span', String(i + 1).padStart(2, '0'), 'entry-number'));
@@ -160,11 +159,11 @@ function openJournal() {
 function downloadJournal() {
   if (!story) return;
   const entries = getJournal(story, state);
-  const text = ['BETWEEN TWO LANGUAGES — YOUR JOURNAL', 'A fictional conversation, not a language score.', '', ...entries.flatMap((entry, i) => [`${i + 1}. ${entry.title}`, entry.label, entry.reflection, ''])].join('\n');
+  const text = ['JOURNAL', '', ...entries.flatMap((entry, i) => [`${i + 1}. ${entry.title}`, entry.label, entry.reflection, ''])].join('\n');
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   const link = element('a');
   link.href = url;
-  link.download = 'between-two-languages-journal.txt';
+  link.download = 'journal.txt';
   document.body.append(link);
   link.click();
   link.remove();
@@ -181,7 +180,6 @@ function introduce() {
   const intro = story.introduction;
   $('introduction-heading').textContent = intro.title;
   $('introduction-text').textContent = intro.text;
-  $('introduction-closing').textContent = intro.closing;
   $('introduction-characters').replaceChildren(...intro.characters.map(character => {
     const item = element('li');
     item.append(element('strong', character.name), element('p', character.description));
@@ -259,9 +257,10 @@ try {
   hasSave = Boolean(restored);
   $('translations').checked = showTranslations;
   $('begin-button').disabled = false;
-  $('begin-button').firstChild.textContent = 'Begin the story ';
+  $('begin-button').firstChild.textContent = 'Begin';
   $('resume-button').hidden = !hasSave;
-  $('save-status').textContent = savingAvailable ? 'Saved on this device' : 'Saving unavailable · keep this tab open';
+  $('save-status').hidden = savingAvailable;
+  $('save-status').textContent = savingAvailable ? '' : 'Saving unavailable · keep this tab open';
   if (raw && !restored) { $('load-error').hidden = false; $('load-error').textContent = 'Your previous save no longer matches the story data. Begin a new story to continue.'; }
   updateJournalCount();
 } catch (error) {
