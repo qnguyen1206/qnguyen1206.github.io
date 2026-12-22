@@ -110,6 +110,11 @@ export const certificatesData = {
   ],
   honors: [
     {
+      title: "Dean's List",
+      issuer: "Georgia Tech",
+      date: "Fall 2026"
+    },
+    {
       title: "Faculty Honors",
       issuer: "Georgia Tech",
       date: "Spring 2026"

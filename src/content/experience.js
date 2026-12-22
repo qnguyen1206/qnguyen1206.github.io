@@ -14,20 +14,6 @@ export const experienceData = [
     ]
   },
   {
-    title: 'Full Stack Developer Intern',
-    company: 'Y22 AI',
-    shortName: 'Y22 AI',
-    monogram: 'Y22',
-    date: 'Aug 17th, 2026 - Present',
-    bullets: [
-      'Designed and implemented a reusable iOS 27-inspired glass UI system across 7 product routes, standardizing opacity, blur, refraction, borders, shadows, motion, and responsive behavior.',
-      'Developed a shared accessible light/dark theme system with reusable design tokens and persistent state behavior across 3 experiences.',
-      'Integrated the shared frontend system across 7 pages while preserving existing product logic and backend bindings.',
-      'Built and maintained reusable frontend components for KPIs, charts, tables, filters, dialogs, buttons, tooltips, navigation, and responsive layouts, ensuring consistency across desktop and mobile states.',
-      'Led frontend integration and QA using TypeScript, linting, tests, production builds, responsive checks, theme review, and PR-based source control, collaborating with UI/UX and 3D designers to deliver production-ready implementations.',
-    ],
-  },
-  {
     title: 'Developer Experience Assistant',
     company: 'Hashforest Technology LLC',
     shortName: 'Hashforest',
@@ -40,6 +26,20 @@ export const experienceData = [
       'Investigated and documented reproducible software defects, platform inconsistencies, documentation issues, and cross-platform compatibility problems, enabling faster engineering triage and product improvements.',
       'Verified cryptographic functionality including remote attestation, deterministic key derivation, secure secret management, and Ethereum/Solana key generation using the Dstack SDK.'
     ]
+  },
+  {
+    title: 'Full Stack Developer Intern',
+    company: 'Y22 AI',
+    shortName: 'Y22 AI',
+    monogram: 'Y22',
+    date: 'Aug 17th, 2026 - Dec 31st, 2026',
+    bullets: [
+      'Designed and implemented a reusable iOS 27-inspired glass UI system across 7 product routes, standardizing opacity, blur, refraction, borders, shadows, motion, and responsive behavior.',
+      'Developed a shared accessible light/dark theme system with reusable design tokens and persistent state behavior across 3 experiences.',
+      'Integrated the shared frontend system across 7 pages while preserving existing product logic and backend bindings.',
+      'Built and maintained reusable frontend components for KPIs, charts, tables, filters, dialogs, buttons, tooltips, navigation, and responsive layouts, ensuring consistency across desktop and mobile states.',
+      'Led frontend integration and QA using TypeScript, linting, tests, production builds, responsive checks, theme review, and PR-based source control, collaborating with UI/UX and 3D designers to deliver production-ready implementations.',
+    ],
   },
   {
     title: 'Designer',
