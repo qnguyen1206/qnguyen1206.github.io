@@ -202,6 +202,8 @@ import aiMlSecurityThreats from '../../sections/blogs/ai-ml-security-threats.js'
 import aiModelsAndData from '../../sections/blogs/ai-models-and-data.js';
 
 /* TryHackMe Challenges */
+import blue from '../../sections/blogs/blue-defensive.js';
+import netSecChallenge from '../../sections/blogs/net-sec-challenge-defensive.js';
 import theGameChallenge from '../../sections/blogs/the-game-challenge.js';
 import pickleRickChallenge from '../../sections/blogs/pickle-rick-challenge.js';
 import hammerChallenge from '../../sections/blogs/hammer-challenge.js';
@@ -269,6 +271,8 @@ export const blogPosts = [
     aiModelsAndData,
     
     /* TryHackMe Challenges */
+    blue,
+    netSecChallenge,
     theGameChallenge,
     pickleRickChallenge,
     hammerChallenge,
