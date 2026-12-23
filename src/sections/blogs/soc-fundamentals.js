@@ -180,5 +180,13 @@ Additional Investigation Notes: Has any response been sent back to the port scan
 
 What is the flag found after closing the alert?
 **Answer:** THM{000\_INTRO\_TO\_SOC}
+
+⸻⸻⸻⸻⸻
+
+### Task 7 Conclusion
+
+In this room, we went over the three pillars of a SOC, **People**, **Process** and **Technology**.
+
+In the practical exercise, we received an alert for a port scan. If we only looked at the type of activity, we would have missed an important piece of information. The source host was **Nessus** and the activity was intended. This is why we had to answer the 5 Ws before closing the alert.
 `
 }

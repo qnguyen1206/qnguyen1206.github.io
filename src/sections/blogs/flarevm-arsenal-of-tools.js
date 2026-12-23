@@ -324,5 +324,13 @@ What is the destination port number used by **cobaltstrike.exe** when connecting
 
 During our analysis, we found a process called **cobaltstrike.exe**. What is the parent process of **cobaltstrike.exe**?
 **Answer:** explorer.exe
+
+⸻⸻⸻⸻⸻
+
+### Task 5 Conclusion
+
+In this room, we went over the different tools available in FlareVM and what information each tool provides during an investigation.
+
+For example, we used **PEStudio** to look at the manifest of a file. In the last question, we needed to find the parent process of a running application. For this, we used the process tree in **Process Explorer**. We can see how the tool we use depends on whether we are examining the file itself or its activity on the machine.
 `
 }

@@ -7,7 +7,7 @@ export default {
 	date: '2026-04-08T12:00:00',
 	excerpt: 'Write up and walkthrough of Hammer Challenge room on TryHackMe.',
 	content: `
-This is the write up and walkthrough of the Pickle Rick Challenge room on TryHackMe.
+This is a write up and walkthrough of the Hammer Challenge room on TryHackMe.
 
 ⸻⸻⸻⸻⸻
 

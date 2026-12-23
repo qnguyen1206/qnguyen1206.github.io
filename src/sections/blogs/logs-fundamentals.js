@@ -249,5 +249,13 @@ When was the last POST request made by IP: “172.16.0.1”?
 
 Based on the answer from question number 2, to which URL was the POST request made?
 **Answer:** /contact
+
+⸻⸻⸻⸻⸻
+
+### Task 5 Conclusion
+
+In this room, we went over the different types of logs and how to read the **Windows Event Logs** and **Web Server Access Logs**.
+
+In the last two questions, we were asked when a particular IP address made its last POST request and which URL it requested. Both answers came from the same entry in the access log. The timestamp tells us when the request was made and the path following the HTTP method tells us which resource was requested.
 `
 }

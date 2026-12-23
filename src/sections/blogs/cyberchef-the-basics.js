@@ -322,5 +322,13 @@ What is the datetime string for the Unix timestamp \`1725151258\`?
 What is the Base85 decoded string of the value \`<+oue+DGm>Ap%u7\`?
 **Answer:** This is fun!
 **Reason:** Use the operation \`From Base85\` under **Data Format** category.
+
+⸻⸻⸻⸻⸻
+
+### Task 7 Conclusion
+
+In this room, we went over the **Operations**, **Recipe**, **Input** and **Output** areas of CyberChef.
+
+Going back to Task 6, we used **To Base64** to encode a string and **From Base85** to decode another one. If we wanted to check our answer for the Base64 question, we could copy the encoded value back into the Input area, clear the Recipe and use **From Base64**. We should get the original string \`Nice Room!\` in the Output area.
 `
 }

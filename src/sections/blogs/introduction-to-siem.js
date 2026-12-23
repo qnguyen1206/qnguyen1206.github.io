@@ -241,5 +241,13 @@ Which option best represents the event? Choose from the following:
 
 Selecting the right ACTION will display the FLAG. What is the FLAG?
 **Answer:** THM{000\_SIEM\_INTRO}
+
+⸻⸻⸻⸻⸻
+
+### Task 7 Conclusion
+
+In this room, we went over how a **SIEM** collects logs from different sources and uses detection rules to generate alerts.
+
+If we look back at the practical task, the rule matched **miner** in the process name **cudominer.exe**. By looking at the event that triggered the alert, we were also able to identify the user **chris** and the host \`HR_02\`. We can now see how the information in the original log helps us investigate an alert.
 `
 }

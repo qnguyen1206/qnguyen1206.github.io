@@ -174,5 +174,13 @@ How many devices executed the file?
 
 What is the flag found at the end of the exercise? 
 **Answer:** THM{My\_First\_Incident\_Response}
+
+⸻⸻⸻⸻⸻
+
+### Task 7 Conclusion
+
+In this room, we went over the different types of incidents and the phases of incident response using the **SANS** and **NIST** frameworks.
+
+Going back to the lab, how many devices were affected by the phishing email? Three devices downloaded the attachment, but only one of them executed it. We had to check the timeline of each device to determine what happened to the file after it was downloaded.
 `
 }

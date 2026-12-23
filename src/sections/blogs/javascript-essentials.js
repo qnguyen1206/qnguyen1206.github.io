@@ -456,5 +456,13 @@ Minifying and obfuscating JS code reduces its size, improves load time, and make
 
 Is it a good practice to blindly include JS in your code from any source (yea/nay)?
 **Answer:** Nay
+
+⸻⸻⸻⸻⸻
+
+### Task 9 Conclusion
+
+In this room, we went over how JavaScript is integrated into an HTML page and how the browser executes it.
+
+Going back to the form validation example, JavaScript can let us know right away if a required field is empty. What happens if JavaScript is disabled? The browser may skip that check, which is why the server also needs to validate the data it receives. The same thing applies to sensitive information. Minifying JavaScript still sends the code to the browser, so private keys should stay on the server.
 `
 }

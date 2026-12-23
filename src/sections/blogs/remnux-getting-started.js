@@ -31,6 +31,10 @@ Familiarity with the CyberChef tool is recommended but not mandatory before star
 
 ### Task 2 Machine Access
 
+Click on **Start Machine** and wait for the REMnux desktop to load in the split view. If the desktop doesn't appear, click on **Show Split View** at the top of the room.
+
+**Answer:** No answer needed
+
 ⸻⸻⸻⸻⸻
 
 ### Task 3 File Analysis
@@ -333,7 +337,7 @@ Download and scan the file named **flag.txt** from the terminal using the comman
 **Answer:** Tryhackme{remnux_edition}
 
 After stopping the inetsim, read the generated report. Based on the report, what URL Method was used to get the file flag.txt?
-*Answer:** GET
+**Answer:** GET
 
 ⸻⸻⸻⸻⸻
 
@@ -572,5 +576,13 @@ Continuing from the previous question (Question 4), what is the second (2nd) pro
 By running vol3 with the DllList parameter, what is the file path or directory of the binary @WanaDecryptor@.exe?
 **Answer:** C:\\Intel\\ivecuqmanpnirkt615\\@WanaDecryptor@.exe
 **Reason:** Run \`vol3 -f wcry.mem windows.dlllist.DllList | grep @WanaDecryptor@.exe\`.
+
+⸻⸻⸻⸻⸻
+
+### Task 6 Conclusion
+
+In this room, we used the REMnux virtual machine to analyse a document, observe network activity in a simulated environment and examine a memory image.
+
+Going back to the last question, we already knew the name of the executable. What we needed was the directory it was located in. This is where the output from **DllList** came in handy since we could see the full path of the executable.
 `
 }

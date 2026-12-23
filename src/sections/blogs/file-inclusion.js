@@ -33,6 +33,10 @@ By default, an attacker can leverage file inclusion vulnerabilities to leak data
 
 ### Task 2 Deploy the VM
 
+This task is for setting up the virtual machine provided in the room.
+
+**Answer:** No answer needed
+
 ⸻⸻⸻⸻⸻
 
 ### Task 3 Path Traversal

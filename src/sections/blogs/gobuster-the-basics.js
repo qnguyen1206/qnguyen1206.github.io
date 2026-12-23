@@ -272,7 +272,7 @@ Use the commands learned in this task, how many subdomains are configured for th
 
 ⸻⸻⸻⸻⸻
 
-### Tasl 6 Use Case: Vhost Enumeration
+### Task 6 Use Case: Vhost Enumeration
 
 The last and final mode we’ll focus on is the \`vhost\` mode. This mode allows Gobuster to brute force virtual hosts. Virtual hosts are different websites on the same machine. Sometimes, they look like subdomains, but don’t be deceived! Virtual hosts are IP-based and are running on the same server. Subdomains are set up in DNS. The  difference between \`vhost\` and \`dns\` mode is in the way Gobuster scans:
     - \`vhost\` mode will navigate to the URL created by combining the configured HOSTNAME (\`-u\` flag) with an entry of a wordlist.

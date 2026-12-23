@@ -198,5 +198,13 @@ What’s 118613842%9091?
 What’s 60%12?
 **Answer:** 0
 **Reason:** 60 / 12 = 5, with a remainder of 0 or you can plug it in WolframAlpha.
+
+⸻⸻⸻⸻⸻
+
+### Task 7 Summary
+
+In this room, we went over the difference between **plaintext** and **ciphertext** and the role of the key in encryption and decryption.
+
+With **symmetric encryption**, the same secret key is used to encrypt and decrypt the message. With **asymmetric encryption**, we use a pair of related keys. For example, if we want to send someone an encrypted message, we can use their public key to encrypt it and they can use their private key to decrypt it.
 `
 }

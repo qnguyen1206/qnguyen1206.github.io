@@ -869,5 +869,13 @@ Using the \`tools\_db\` database, what are the tool names where the amount does 
 **Reason:**
 1. Run \`USE tools\_db;\`.
 2. Run \`SELECT GROUP\_CONCAT(name SEPARATOR "& ") FROM hacking\_tools WHERE amount % 10 != 0;\`.
+
+⸻⸻⸻⸻⸻
+
+### Task 9 Conclusion
+
+In this room, we went over how data is organised into tables and how to create, read, update and delete records using **SQL**.
+
+If we look back at the last task, we used more than one of the concepts covered in the previous tasks. The **WHERE** clause determined which rows to include, the **%** operator helped us check the remainder and **GROUP_CONCAT** combined the names from the remaining rows into a single result.
 `
 }

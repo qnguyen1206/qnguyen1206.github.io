@@ -1540,16 +1540,17 @@ export function initBlog() {
     text = text.replace(/~~ESCBACKSLASH~~/g, '\\');
     text = text.replace(/~~ESCASTERISK~~/g, '*');
     
-    // Restore code blocks and inline code
+    // Return literal sample output. A string replacement interprets $' as
+    // the entire remaining article, which duplicates content in REMnux.
     codeBlockStore.forEach((code, i) => {
-      text = text.replace(`~~CODEBLOCK${i}~~`, code);
-      text = text.replace(`~~SOLUTIONTABS${i}~~`, code);
-      text = text.replace(`~~TABLEBLOCK${i}~~`, code);
-      text = text.replace(`~~DROPDOWNBLOCK${i}~~`, code);
-      text = text.replace(`~~DROPDOWNTABSBLOCK${i}~~`, code);
+      text = text.replace(`~~CODEBLOCK${i}~~`, () => code);
+      text = text.replace(`~~SOLUTIONTABS${i}~~`, () => code);
+      text = text.replace(`~~TABLEBLOCK${i}~~`, () => code);
+      text = text.replace(`~~DROPDOWNBLOCK${i}~~`, () => code);
+      text = text.replace(`~~DROPDOWNTABSBLOCK${i}~~`, () => code);
     });
     inlineCodeStore.forEach((code, i) => {
-      text = text.replace(`~~INLINECODE${i}~~`, code);
+      text = text.replace(`~~INLINECODE${i}~~`, () => code);
     });
     
     return text;
