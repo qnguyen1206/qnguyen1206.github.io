@@ -205,6 +205,8 @@ import aiModelsAndData from '../sections/blogs/ai-models-and-data.js';
 import theGameChallenge from '../sections/blogs/the-game-challenge.js';
 import pickleRickChallenge from '../sections/blogs/pickle-rick-challenge.js';
 import hammerChallenge from '../sections/blogs/hammer-challenge.js';
+import blue from '../sections/blogs/blue.js';
+import netSecChallenge from '../sections/blogs/net-sec-challenge.js';
 
 /* HackTheBox Challenges */
 import meow from '../sections/blogs/meow.js';
@@ -272,6 +274,8 @@ export const blogPosts = [
     theGameChallenge,
     pickleRickChallenge,
     hammerChallenge,
+    blue,
+    { ...netSecChallenge, category: 'TryHackMe' },
 
     /* HackTheBox Challenges */
     meow,
